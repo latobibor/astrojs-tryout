@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SignupForm } from '../components/SignupForm';
+---
+
+<BaseLayout title="Astro tryout">
+  <h1>Astro tryout</h1>
+  <p>Everything on this page is static HTML except the form below, which is a Preact island.</p>
+  <SignupForm client:load />
+</BaseLayout>

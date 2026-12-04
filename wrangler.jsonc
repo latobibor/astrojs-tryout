@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "astrojs-tryout",
+  "compatibility_date": "2026-12-04",
+  // Static-only site: no Worker script, Cloudflare serves the build output directly.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
