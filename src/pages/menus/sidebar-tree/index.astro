@@ -1,0 +1,14 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import Menu from '../../../menus/sidebar-tree/Menu.astro';
+import { Content } from '../../../menus/sidebar-tree/review.md';
+import { menuItems } from '../../../menus/shared/data';
+---
+
+<LabLayout title="sidebar-tree · review" alt="sidebar-tree">
+  <Menu items={menuItems(7)}>
+    <main class="lab-content lab-doc center stack">
+      <Content />
+    </main>
+  </Menu>
+</LabLayout>

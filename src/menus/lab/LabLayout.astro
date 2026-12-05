@@ -11,7 +11,8 @@ type Props = {
 };
 
 const { title, alt, size } = Astro.props;
-const sizeFor = size ?? 7;
+// Stay on the same item count when switching alternatives; from a review page go to the next review page.
+const altHref = (id: AlternativeId): string => (size ? `/menus/${id}/${size}/` : `/menus/${id}/`);
 const current = alternatives.find((a) => a.id === alt);
 ---
 
@@ -25,7 +26,7 @@ const current = alternatives.find((a) => a.id === alt);
   <body>
     <details class="lab-bar" open>
       <summary class="lab-bar__summary">
-        Menu lab{current && `: ${current.name} · ${size} items`}
+        Menu lab{current && `: ${current.name} · ${size ? `${size} items` : 'review'}`}
       </summary>
       <nav class="lab-bar__inner" aria-label="Experiment">
         <a class="lab-bar__link lab-bar__home" href="/menus/">Menu lab</a>
@@ -33,7 +34,7 @@ const current = alternatives.find((a) => a.id === alt);
           {
             alternatives.map((a) => (
               <li>
-                <a class="lab-bar__link" href={`/menus/${a.id}/${sizeFor}/`} aria-current={a.id === alt ? 'page' : undefined}>
+                <a class="lab-bar__link" href={altHref(a.id)} aria-current={a.id === alt ? 'page' : undefined}>
                   {a.name}
                 </a>
               </li>
@@ -43,6 +44,11 @@ const current = alternatives.find((a) => a.id === alt);
         {
           alt && (
             <ul class="lab-bar__group" aria-label="Top-level items">
+              <li>
+                <a class="lab-bar__link" href={`/menus/${alt}/`} aria-current={size ? undefined : 'page'}>
+                  Review
+                </a>
+              </li>
               {sizes.map((s) => (
                 <li>
                   <a class="lab-bar__link" href={`/menus/${alt}/${s}/`} aria-current={s === size ? 'page' : undefined}>

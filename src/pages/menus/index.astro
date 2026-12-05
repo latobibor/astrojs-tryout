@@ -14,7 +14,9 @@ import { sizes } from '../../menus/shared/data';
     {
       alternatives.map((a) => (
         <section class="stack" style="--stack-space: var(--space-2xs)">
-          <h2>{a.name}</h2>
+          <h2>
+            <a href={`/menus/${a.id}/`}>{a.name}</a>
+          </h2>
           <p>{a.summary}</p>
           <p>
             <strong>Swap mechanism:</strong> {a.swap}. <strong>JS:</strong> {a.js}.

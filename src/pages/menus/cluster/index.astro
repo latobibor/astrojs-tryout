@@ -1,0 +1,13 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import Menu from '../../../menus/cluster/Menu.astro';
+import { Content } from '../../../menus/cluster/review.md';
+import { menuItems } from '../../../menus/shared/data';
+---
+
+<LabLayout title="cluster · review" alt="cluster">
+  <Menu items={menuItems(7)} />
+  <main class="lab-content lab-doc center stack">
+    <Content />
+  </main>
+</LabLayout>
