@@ -11,5 +11,3 @@ The question: how does the most common real-world approach compare once the item
 The small area that had to be touched to open it made it harder to navigate with the thumb.
 
 The drawer navigation, once figured out, was interesting, and I adapted to it quickly.
-
-Two things were problematic: I should have enabled the drawer to be opened from both sides. It was quite tiring to interact with the left drawer using my right thumb.

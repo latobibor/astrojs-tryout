@@ -1,29 +1,41 @@
 .pp-nav {
+  anchor-name: --pp-nav;
   border-block-end: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
-/* Wraps until the script hides overflow: no-JS users get the cluster behaviour. */
-.pp-nav__list {
-  position: relative;
+.pp-nav__inner {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2xs);
+  gap: var(--space-2xs);
   max-inline-size: var(--wrapper-max);
   margin-inline: auto;
   padding-inline: var(--space-s-m);
 }
 
-[data-pp-more] {
-  margin-inline-start: auto;
+/* Fallback without scroll-driven animations: the wrapping cluster, no More. */
+.pp-nav__bar {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  gap: 0 var(--space-2xs);
+  min-inline-size: 0;
+}
+
+.pp-nav__more {
+  display: none;
 }
 
 .pp-nav__trigger {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3xs);
+  inline-size: 100%;
   min-block-size: var(--target-size);
   padding-inline: var(--space-2xs);
+  border: 0;
+  color: inherit;
+  background: none;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -34,6 +46,7 @@
   display: none;
 }
 
+button.pp-nav__trigger::after,
 summary.pp-nav__trigger::after {
   content: '';
   inline-size: 0.4em;
@@ -44,48 +57,42 @@ summary.pp-nav__trigger::after {
   translate: 0 -0.15em;
 }
 
+.pp-nav__trigger:has(+ :popover-open) {
+  color: var(--color-accent);
+  box-shadow: inset 0 -3px var(--color-accent);
+}
+
+.pp-nav__trigger:has(+ :popover-open)::after,
 [open] > summary.pp-nav__trigger::after {
   rotate: -135deg;
   translate: 0 0.15em;
 }
 
-.pp-nav__group[open] > .pp-nav__trigger {
-  color: var(--color-accent);
-  box-shadow: inset 0 -3px var(--color-accent);
-}
-
 .pp-nav__panel,
 .pp-nav__overflow {
-  position: absolute;
-  inset-block-start: 100%;
-  z-index: 10;
   padding: var(--space-xs) var(--space-s-m);
-  border-block-start: 1px solid var(--color-border);
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  color: inherit;
   background: var(--color-surface);
   box-shadow: var(--shadow);
 }
 
 .pp-nav__panel {
-  inset-inline: 0;
-  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+}
+
+.pp-nav__panel:popover-open {
+  display: grid;
 }
 
 .pp-nav__panel > :first-child {
   grid-column: 1 / -1;
 }
 
-/* Hangs from the inline end where "More" sits, capped so it stays a list rather than a wall. */
 .pp-nav__overflow {
-  inset-inline-end: 0;
-  inline-size: min(100%, 24rem);
   max-block-size: 80dvh;
-  overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-.pp-nav__overflow .pp-nav__trigger {
-  justify-content: space-between;
 }
 
 .pp-nav__sub[open] > .pp-nav__trigger {
@@ -111,4 +118,84 @@ summary.pp-nav__trigger::after {
 
 .pp-nav__link--overview {
   font-weight: 600;
+}
+
+@supports (anchor-name: --a) {
+  .pp-nav__panel,
+  .pp-nav__overflow {
+    position-anchor: --pp-nav;
+    inset: auto;
+    inset-block-start: anchor(end);
+    margin: 0;
+  }
+
+  .pp-nav__panel {
+    inset-inline: anchor(start) anchor(end);
+    inline-size: auto;
+  }
+
+  .pp-nav__overflow {
+    inset-inline-end: anchor(end);
+    inline-size: min(100%, 24rem);
+  }
+}
+
+/*
+ * The trick: the bar is a non-wrapping, clipped scroll container and every item is a view timeline subject.
+ * An item that is not fully inside the bar is in its "entry" range (or before it), so the same condition can:
+ * hide that item in the bar, reveal its twin in the More panel, and, for the last item, reveal More itself.
+ * When everything fits the bar has no overflow, the timelines go inactive, and none of the animations apply.
+ * No measuring and no script, so no layout shift on load. Chromium can still paint a frame or two before the
+ * timelines resolve, which shows up as a brief flash of the overflowing items.
+ */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  .pp-nav__bar {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .pp-nav__item {
+    flex-shrink: 0;
+    view-timeline: var(--tl) inline;
+    animation: pp-hide linear backwards;
+    animation-timeline: var(--tl);
+    animation-range: entry;
+  }
+
+  .pp-nav__more,
+  .pp-nav__spare {
+    display: block;
+    overflow: hidden;
+    visibility: hidden;
+    animation: pp-reveal linear backwards;
+    animation-timeline: var(--tl);
+    animation-range: entry;
+  }
+
+  .pp-nav__more {
+    flex-shrink: 0;
+    inline-size: 0;
+  }
+
+  .pp-nav__spare {
+    block-size: 0;
+  }
+}
+
+/* Identical from/to keyframes: a constant override while the range is active, never an interpolation. */
+@keyframes pp-hide {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes pp-reveal {
+  from,
+  to {
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    visibility: visible;
+  }
 }

@@ -9,9 +9,9 @@ export const alternatives = [
   {
     id: 'priority-plus',
     name: 'Priority+',
-    swap: 'Content-measured (ResizeObserver)',
-    js: 'Required for overflow',
-    summary: 'One row; whatever does not fit moves into a "More" panel. Without JS it degrades to the wrapping cluster.',
+    swap: 'Content-measured (scroll-driven view timelines)',
+    js: 'None',
+    summary: 'One row; items that do not fully fit hide themselves and reappear in "More". CSS only: no measuring script, no layout shift.',
   },
   {
     id: 'scroll-strip',
@@ -30,9 +30,9 @@ export const alternatives = [
   {
     id: 'bottom-sheet',
     name: 'Bottom sheet',
-    swap: 'Input modality (pointer: coarse)',
+    swap: 'Input modality + viewport (pointer: fine and ≥ 48em → inline bar)',
     js: 'Optional: outside-click / Esc',
-    summary: 'Touch: full-width bottom bar opens a bottom-anchored sheet. Mouse: wrapping top bar with dropdowns.',
+    summary: 'A full-width top "Menu" bar (plus a bottom bar on touch) raises the same bottom-anchored sheet. Only a mouse on a wide screen gets an inline top bar.',
   },
   {
     id: 'sidebar-tree',

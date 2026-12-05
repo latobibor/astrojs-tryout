@@ -33,10 +33,10 @@ Scope: a two-level site menu with 3–14 top-level items, from 320px phones to 2
 | Mechanism | Used by | Strength | Weakness |
 |---|---|---|---|
 | None, intrinsic wrapping (Every Layout Cluster) | cluster | No magic numbers. Works in any container | At 10–14 items on a phone the wrapped block eats the first screen |
-| Content-measured (Priority+) | priority-plus | Responds to the *real* content width: the right answer for any item count or label length | Needs JS. Layout shift on load. Hidden items lose discoverability |
+| Content-measured (Priority+) | priority-plus | Responds to the *real* content width: the right answer for any item count or label length. CSS only via scroll-driven view timelines, no layout shift | Scroll-driven animations only Baseline since Oct 2026 (older browsers get the wrapping fallback). Chromium paints a brief flash before timelines resolve. Hidden items lose discoverability. The first, ResizeObserver version was dropped for its layout shift on load |
 | None, horizontal scrolling | scroll-strip | Constant height. Scales to any count. Swipe is a natural touch gesture | Off-screen items are hidden in practice. Mouse wheels don't scroll sideways (scrollbar kept visible) |
 | Viewport media query | mega-drawer | Familiar. Each mode can be tuned on its own | The breakpoint has nothing to do with item count: 14 items at 1100px still wrap. Breaks when placed in a narrow container |
-| Input modality (`pointer`) | bottom-sheet | Ergonomics follow the input device, not the width (a touch tablet in landscape gets the sheet) | `pointer` reports the *primary* pointer only. Desktop devtools emulation needs "touch" enabled |
+| Input modality + viewport (`pointer`, 48em) | bottom-sheet | Ergonomics follow the input device: a touch tablet in landscape still gets the sheet. Narrow windows get it too | Two conditions to reason about. `pointer` reports the *primary* pointer only |
 | None, always hidden | hamburger | Constant, minimal header at any size. Familiar to users | Worst discoverability (NN/g), worst reach (top corner, one hand only). A control sample |
 | Container query | sidebar-tree | Component-level. Survives being dropped into any layout region | Still a fixed threshold, just a local one |
 
