@@ -12,6 +12,7 @@ type Props = {
 
 const { title, alt, size } = Astro.props;
 const sizeFor = size ?? 7;
+const current = alternatives.find((a) => a.id === alt);
 ---
 
 <html lang="en">
@@ -22,7 +23,10 @@ const sizeFor = size ?? 7;
     <title>{title}</title>
   </head>
   <body>
-    <header class="lab-bar">
+    <details class="lab-bar" open>
+      <summary class="lab-bar__summary">
+        Menu lab{current && `: ${current.name} · ${size} items`}
+      </summary>
       <nav class="lab-bar__inner" aria-label="Experiment">
         <a class="lab-bar__link lab-bar__home" href="/menus/">Menu lab</a>
         <ul class="lab-bar__group" aria-label="Alternative">
@@ -50,7 +54,15 @@ const sizeFor = size ?? 7;
           )
         }
       </nav>
-    </header>
+    </details>
+    <script is:inline>
+      // Inline and synchronous so a collapsed bar is restored before first paint instead of flashing open.
+      (() => {
+        const bar = document.currentScript.previousElementSibling;
+        if (localStorage.getItem('lab-bar') === 'closed') bar.open = false;
+        bar.addEventListener('toggle', () => localStorage.setItem('lab-bar', bar.open ? 'open' : 'closed'));
+      })();
+    </script>
     <slot />
   </body>
 </html>

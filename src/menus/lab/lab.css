@@ -33,6 +33,37 @@ a {
   background: #1b1b1f;
 }
 
+.lab-bar__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  max-inline-size: var(--wrapper-max);
+  min-block-size: 2rem;
+  margin-inline: auto;
+  padding-inline: var(--space-s-m);
+  cursor: pointer;
+  list-style: none;
+}
+
+.lab-bar__summary::-webkit-details-marker {
+  display: none;
+}
+
+.lab-bar__summary::after {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-block-end: 2px solid;
+  border-inline-end: 2px solid;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+.lab-bar[open] > .lab-bar__summary::after {
+  rotate: -135deg;
+  translate: 0 0.15em;
+}
+
 .lab-bar__inner {
   display: flex;
   flex-wrap: wrap;

@@ -41,6 +41,13 @@ export const alternatives = [
     js: 'None',
     summary: 'Wide containers get a sticky vertical tree beside content; narrow ones collapse it into an in-flow "Menu" disclosure.',
   },
+  {
+    id: 'hamburger',
+    name: 'Hamburger drawer',
+    swap: 'None: hidden behind an icon on every screen',
+    js: 'None (popover)',
+    summary: 'Control sample: the bog-standard enterprise pattern. Icon-only trigger in the top start corner opens an off-canvas accordion drawer.',
+  },
 ] as const;
 
 export type AlternativeId = (typeof alternatives)[number]['id'];

@@ -19,7 +19,7 @@ Scope: a two-level site menu with 3–14 top-level items, from 320px phones to 2
 
 **Handedness.** None of the sources study left-handed web navigation directly. Reach mirrors across the vertical axis, so the only design that is fair to both hands is one that is symmetric or spans the full width. Rules applied here:
 - Panels span the full bar width instead of hanging off a trigger, so nothing opens towards one edge (cluster, priority-plus, mega-drawer desktop, scroll-strip).
-- Overlays are full-screen or full-width (mega-drawer mobile, bottom-sheet), not side drawers.
+- Overlays are full-screen or full-width (mega-drawer mobile, bottom-sheet), not side drawers. The *hamburger* control sample breaks this rule on purpose.
 - The one deliberate asymmetry is Priority+'s "More" at the inline end. That is a convention, and something to judge in testing.
 
 **Target sizes.** WCAG 2.2 SC 2.5.8 (AA) requires 24×24 CSS px or enough spacing; SC 2.5.5 (AAA) is 44×44. `--target-size` is 44px unless *every* pointer is fine (`(pointer: fine) and (not (any-pointer: coarse))`), so touch laptops keep big targets.
@@ -37,6 +37,7 @@ Scope: a two-level site menu with 3–14 top-level items, from 320px phones to 2
 | None, horizontal scrolling | scroll-strip | Constant height. Scales to any count. Swipe is a natural touch gesture | Off-screen items are hidden in practice. Mouse wheels don't scroll sideways (scrollbar kept visible) |
 | Viewport media query | mega-drawer | Familiar. Each mode can be tuned on its own | The breakpoint has nothing to do with item count: 14 items at 1100px still wrap. Breaks when placed in a narrow container |
 | Input modality (`pointer`) | bottom-sheet | Ergonomics follow the input device, not the width (a touch tablet in landscape gets the sheet) | `pointer` reports the *primary* pointer only. Desktop devtools emulation needs "touch" enabled |
+| None, always hidden | hamburger | Constant, minimal header at any size. Familiar to users | Worst discoverability (NN/g), worst reach (top corner, one hand only). A control sample |
 | Container query | sidebar-tree | Component-level. Survives being dropped into any layout region | Still a fixed threshold, just a local one |
 
 Every Layout's stance is to let content and `flex-basis` decide, and to add a threshold only where a layout must change *kind* (inline bar → overlay, row → column). The alternatives cover the range: no threshold (cluster, scroll-strip), a content threshold (priority-plus), and fixed thresholds of three kinds (viewport, modality, container).
