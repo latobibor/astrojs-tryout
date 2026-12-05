@@ -1,0 +1,114 @@
+.pp-nav {
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Wraps until the script hides overflow: no-JS users get the cluster behaviour. */
+.pp-nav__list {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2xs);
+  max-inline-size: var(--wrapper-max);
+  margin-inline: auto;
+  padding-inline: var(--space-s-m);
+}
+
+[data-pp-more] {
+  margin-inline-start: auto;
+}
+
+.pp-nav__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2xs);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pp-nav__trigger::-webkit-details-marker {
+  display: none;
+}
+
+summary.pp-nav__trigger::after {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-block-end: 2px solid;
+  border-inline-end: 2px solid;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+[open] > summary.pp-nav__trigger::after {
+  rotate: -135deg;
+  translate: 0 0.15em;
+}
+
+.pp-nav__group[open] > .pp-nav__trigger {
+  color: var(--color-accent);
+  box-shadow: inset 0 -3px var(--color-accent);
+}
+
+.pp-nav__panel,
+.pp-nav__overflow {
+  position: absolute;
+  inset-block-start: 100%;
+  z-index: 10;
+  padding: var(--space-xs) var(--space-s-m);
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.pp-nav__panel {
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+}
+
+.pp-nav__panel > :first-child {
+  grid-column: 1 / -1;
+}
+
+/* Hangs from the inline end where "More" sits, capped so it stays a list rather than a wall. */
+.pp-nav__overflow {
+  inset-inline-end: 0;
+  inline-size: min(100%, 24rem);
+  max-block-size: 80dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pp-nav__overflow .pp-nav__trigger {
+  justify-content: space-between;
+}
+
+.pp-nav__sub[open] > .pp-nav__trigger {
+  font-weight: 600;
+}
+
+.pp-nav__sub-list {
+  padding-inline-start: var(--space-s);
+  border-inline-start: 2px solid var(--color-border);
+}
+
+.pp-nav__link {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2xs);
+  text-decoration: none;
+}
+
+.pp-nav__link:hover {
+  text-decoration: underline;
+}
+
+.pp-nav__link--overview {
+  font-weight: 600;
+}

@@ -1,0 +1,52 @@
+---
+import './menu.css';
+import type { MenuItem } from '../shared/data';
+
+type Props = { items: MenuItem[] };
+
+const { items } = Astro.props;
+---
+
+<div class="bs-bar">
+  <button class="bs-bar__button" popovertarget="bs-nav">Menu</button>
+</div>
+<nav class="bs-nav" id="bs-nav" popover aria-label="Main">
+  <ul class="bs-nav__list">
+    {
+      items.map((item) =>
+        item.type === 'group' ? (
+          <li>
+            <details class="bs-nav__group" name="bs-nav" data-dismiss>
+              <summary class="bs-nav__trigger">{item.label}</summary>
+              <ul class="bs-nav__panel">
+                <li>
+                  <a class="bs-nav__link bs-nav__link--overview" href={item.href}>
+                    All {item.label.toLowerCase()}
+                  </a>
+                </li>
+                {item.children.map((child) => (
+                  <li>
+                    <a class="bs-nav__link" href={child.href}>
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ) : (
+          <li>
+            <a class="bs-nav__trigger" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ),
+      )
+    }
+  </ul>
+  <button class="bs-bar__button bs-nav__close" popovertarget="bs-nav" popovertargetaction="hide">Close</button>
+</nav>
+
+<script>
+  import '../shared/dismiss-details';
+</script>

@@ -1,0 +1,56 @@
+---
+import '../../styles/global.css';
+import './lab.css';
+import { alternatives, type AlternativeId } from '../shared/alternatives';
+import { sizes, type Size } from '../shared/data';
+
+type Props = {
+  title: string;
+  alt?: AlternativeId;
+  size?: Size;
+};
+
+const { title, alt, size } = Astro.props;
+const sizeFor = size ?? 7;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="lab-bar">
+      <nav class="lab-bar__inner" aria-label="Experiment">
+        <a class="lab-bar__link lab-bar__home" href="/menus/">Menu lab</a>
+        <ul class="lab-bar__group" aria-label="Alternative">
+          {
+            alternatives.map((a) => (
+              <li>
+                <a class="lab-bar__link" href={`/menus/${a.id}/${sizeFor}/`} aria-current={a.id === alt ? 'page' : undefined}>
+                  {a.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          alt && (
+            <ul class="lab-bar__group" aria-label="Top-level items">
+              {sizes.map((s) => (
+                <li>
+                  <a class="lab-bar__link" href={`/menus/${alt}/${s}/`} aria-current={s === size ? 'page' : undefined}>
+                    {s}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </nav>
+    </header>
+    <slot />
+  </body>
+</html>

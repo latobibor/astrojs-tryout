@@ -1,0 +1,83 @@
+---
+import './menu.css';
+import type { MenuItem } from '../shared/data';
+
+type Props = { items: MenuItem[] };
+
+const { items } = Astro.props;
+---
+
+<nav class="pp-nav" aria-label="Main" data-pp>
+  <ul class="pp-nav__list">
+    {
+      items.map((item) => (
+        <li class="pp-nav__item" data-pp-item>
+          {item.type === 'group' ? (
+            <details class="pp-nav__group" name="pp-nav" data-dismiss>
+              <summary class="pp-nav__trigger">{item.label}</summary>
+              <ul class="pp-nav__panel">
+                <li>
+                  <a class="pp-nav__link pp-nav__link--overview" href={item.href}>
+                    All {item.label.toLowerCase()}
+                  </a>
+                </li>
+                {item.children.map((child) => (
+                  <li>
+                    <a class="pp-nav__link" href={child.href}>
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : (
+            <a class="pp-nav__trigger" href={item.href}>
+              {item.label}
+            </a>
+          )}
+        </li>
+      ))
+    }
+    <li class="pp-nav__item" data-pp-more hidden>
+      <details class="pp-nav__group" name="pp-nav" data-dismiss>
+        <summary class="pp-nav__trigger" data-pp-label>More</summary>
+        <ul class="pp-nav__overflow">
+          {
+            items.map((item) => (
+              <li data-pp-overflow>
+                {item.type === 'group' ? (
+                  <details class="pp-nav__sub" name="pp-more">
+                    <summary class="pp-nav__trigger">{item.label}</summary>
+                    <ul class="pp-nav__sub-list">
+                      <li>
+                        <a class="pp-nav__link pp-nav__link--overview" href={item.href}>
+                          All {item.label.toLowerCase()}
+                        </a>
+                      </li>
+                      {item.children.map((child) => (
+                        <li>
+                          <a class="pp-nav__link" href={child.href}>
+                            {child.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <a class="pp-nav__trigger" href={item.href}>
+                    {item.label}
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  import '../shared/dismiss-details';
+  import './priority-plus';
+</script>

@@ -1,0 +1,197 @@
+.bs-nav__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3xs);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2xs);
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bs-nav__trigger::-webkit-details-marker {
+  display: none;
+}
+
+summary.bs-nav__trigger::after {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-block-end: 2px solid;
+  border-inline-end: 2px solid;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+.bs-nav__group[open] > .bs-nav__trigger {
+  color: var(--color-accent);
+}
+
+.bs-nav__group[open] > .bs-nav__trigger::after {
+  rotate: -135deg;
+  translate: 0 0.15em;
+}
+
+.bs-nav__link {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2xs);
+  text-decoration: none;
+}
+
+.bs-nav__link:hover {
+  text-decoration: underline;
+}
+
+.bs-nav__link--overview {
+  font-weight: 600;
+}
+
+.bs-bar__button {
+  inline-size: 100%;
+  min-block-size: var(--target-size);
+  border: 0;
+  border-radius: var(--space-2xs);
+  color: #fff;
+  background: var(--color-accent);
+  cursor: pointer;
+}
+
+/* Mouse (or no pointer info): the popover is just an always-visible wrapping top bar. */
+@media not (pointer: coarse) {
+  .bs-bar,
+  .bs-nav__close {
+    display: none;
+  }
+
+  .bs-nav {
+    display: block;
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-block-end: 1px solid var(--color-border);
+    overflow: visible;
+    color: inherit;
+    background: var(--color-surface);
+  }
+
+  .bs-nav__list {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2xs);
+    max-inline-size: var(--wrapper-max);
+    margin-inline: auto;
+    padding-inline: var(--space-s-m);
+  }
+
+  .bs-nav__trigger {
+    white-space: nowrap;
+  }
+
+  .bs-nav__group[open] > .bs-nav__trigger {
+    box-shadow: inset 0 -3px var(--color-accent);
+  }
+
+  .bs-nav__panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+    padding: var(--space-xs) var(--space-s-m);
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+  }
+
+  .bs-nav__panel > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * Touch: one full-width bar at the bottom edge. Full width (not a corner FAB) so the left and the right
+ * thumb reach it equally; the sheet grows upwards from it and its Close sits where the thumb already is.
+ */
+@media (pointer: coarse) {
+  body:has(.bs-bar) {
+    padding-block-end: calc(var(--target-size) + 2 * var(--space-2xs) + env(safe-area-inset-bottom));
+  }
+
+  .bs-bar,
+  .bs-nav {
+    padding: var(--space-2xs) var(--space-s-m) calc(var(--space-2xs) + env(safe-area-inset-bottom));
+  }
+
+  .bs-bar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 20;
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .bs-nav {
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: 85dvh;
+    margin: 0;
+    border: 0;
+    border-start-start-radius: var(--space-s);
+    border-start-end-radius: var(--space-s);
+    color: inherit;
+    background: var(--color-surface);
+    translate: 0 100%;
+    transition:
+      translate 0.25s ease-out,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
+
+  .bs-nav:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .bs-nav:popover-open {
+      translate: 0 100%;
+    }
+  }
+
+  .bs-nav::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  .bs-nav__list {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .bs-nav__list > li {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .bs-nav__panel {
+    padding-inline-start: var(--space-s);
+    padding-block-end: var(--space-xs);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-nav {
+    transition: none;
+  }
+}

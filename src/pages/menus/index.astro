@@ -1,0 +1,34 @@
+---
+import LabLayout from '../../menus/lab/LabLayout.astro';
+import { alternatives } from '../../menus/shared/alternatives';
+import { sizes } from '../../menus/shared/data';
+---
+
+<LabLayout title="Menu lab">
+  <main class="lab-content center stack">
+    <h1>Menu lab</h1>
+    <p>
+      Six ways to present a two-level menu of 3–14 top-level items. Use the bar above to switch alternative and item
+      count. Rationale and sources: <a href="/menus/research/">research notes</a>.
+    </p>
+    {
+      alternatives.map((a) => (
+        <section class="stack" style="--stack-space: var(--space-2xs)">
+          <h2>{a.name}</h2>
+          <p>{a.summary}</p>
+          <p>
+            <strong>Swap mechanism:</strong> {a.swap}. <strong>JS:</strong> {a.js}.
+          </p>
+          <p>
+            Items:{' '}
+            {sizes.map((s) => (
+              <>
+                <a href={`/menus/${a.id}/${s}/`}>{s}</a>{' '}
+              </>
+            ))}
+          </p>
+        </section>
+      ))
+    }
+  </main>
+</LabLayout>

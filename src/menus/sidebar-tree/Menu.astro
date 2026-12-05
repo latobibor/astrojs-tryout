@@ -1,0 +1,54 @@
+---
+import './menu.css';
+import type { MenuItem } from '../shared/data';
+
+type Props = { items: MenuItem[] };
+
+const { items } = Astro.props;
+---
+
+<div class="st-layout">
+  <div class="st-layout__inner">
+    <details class="st-nav">
+      <summary class="st-nav__toggle">Menu</summary>
+      <nav aria-label="Main">
+        <ul class="st-nav__tree">
+          {
+            items.map((item) =>
+              item.type === 'group' ? (
+                <li>
+                  <details class="st-nav__group">
+                    <summary class="st-nav__item">{item.label}</summary>
+                    <ul class="st-nav__branch">
+                      <li>
+                        <a class="st-nav__item st-nav__item--overview" href={item.href}>
+                          All {item.label.toLowerCase()}
+                        </a>
+                      </li>
+                      {item.children.map((child) => (
+                        <li>
+                          <a class="st-nav__item" href={child.href}>
+                            {child.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ) : (
+                <li>
+                  <a class="st-nav__item" href={item.href}>
+                    {item.label}
+                  </a>
+                </li>
+              ),
+            )
+          }
+        </ul>
+      </nav>
+    </details>
+    <div class="st-layout__main">
+      <slot />
+    </div>
+  </div>
+</div>

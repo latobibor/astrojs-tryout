@@ -1,0 +1,54 @@
+---
+import './menu.css';
+import type { MenuItem } from '../shared/data';
+
+type Props = { items: MenuItem[] };
+
+const { items } = Astro.props;
+---
+
+<header class="md-head">
+  <button class="md-head__toggle" popovertarget="md-nav">Menu</button>
+  <nav class="md-nav" id="md-nav" popover aria-label="Main">
+    <div class="md-nav__bar">
+      <button class="md-head__toggle" popovertarget="md-nav" popovertargetaction="hide">Close</button>
+    </div>
+    <ul class="md-nav__list">
+      {
+        items.map((item) =>
+          item.type === 'group' ? (
+            <li>
+              <details class="md-nav__group" name="md-nav" data-dismiss>
+                <summary class="md-nav__trigger">{item.label}</summary>
+                <div class="md-nav__panel">
+                  <a class="md-nav__overview" href={item.href}>
+                    {item.label}
+                  </a>
+                  <ul class="md-nav__links">
+                    {item.children.map((child) => (
+                      <li>
+                        <a class="md-nav__link" href={child.href}>
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            </li>
+          ) : (
+            <li>
+              <a class="md-nav__trigger" href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ),
+        )
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  import '../shared/dismiss-details';
+</script>

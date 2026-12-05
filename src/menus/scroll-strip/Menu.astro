@@ -1,0 +1,46 @@
+---
+import './menu.css';
+import type { MenuItem } from '../shared/data';
+
+type Props = { items: MenuItem[] };
+
+const { items } = Astro.props;
+---
+
+<nav class="ss-nav" aria-label="Main">
+  <ul class="ss-nav__strip">
+    {
+      items.map((item) =>
+        item.type === 'group' ? (
+          <li>
+            <button class="ss-nav__trigger" popovertarget={`ss-${item.slug}`}>
+              {item.label}
+            </button>
+            <div class="ss-nav__panel" id={`ss-${item.slug}`} popover>
+              <ul class="ss-nav__chips" aria-label={item.label}>
+                <li>
+                  <a class="ss-nav__chip ss-nav__chip--overview" href={item.href}>
+                    All
+                  </a>
+                </li>
+                {item.children.map((child) => (
+                  <li>
+                    <a class="ss-nav__chip" href={child.href}>
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ) : (
+          <li>
+            <a class="ss-nav__trigger" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ),
+      )
+    }
+  </ul>
+</nav>
