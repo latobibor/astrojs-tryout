@@ -1,3 +1,6 @@
+// TODO: a BaseMessages type should be defined
+// TODO: router with translated slugs should be defined so links can use those
+
 import type { Locale } from './config';
 import en from './messages/en.json';
 import es from './messages/es.json';
@@ -17,8 +20,7 @@ type KeyDiff<L extends Locale, Catalog> = {
   extra: Exclude<KeyPaths<Catalog>, KeyPaths<Messages>>;
 };
 
-// Fails type-checking with the offending locale and key paths spelled out in the error,
-// e.g. `Type '{ locale: "fr"; missing: "signup.email"; extra: never; }' does not satisfy ...`.
+// TODO: this is a small site, this can be just a list of defined keys and not a calculated type
 type AssertInSync<T extends { locale: Locale; missing: never; extra: never }> = T;
 
 export type CatalogChecks = [
@@ -26,7 +28,6 @@ export type CatalogChecks = [
   AssertInSync<KeyDiff<'fr', typeof fr>>,
 ];
 
-// `satisfies` additionally rejects a locale missing from this map entirely.
 const catalogs = { en, es, fr } satisfies Record<Locale, Messages>;
 
 export const getMessages = (locale: Locale): Messages => catalogs[locale];
