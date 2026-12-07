@@ -1,4 +1,5 @@
 import type { TargetedSubmitEvent } from 'preact';
+import type { Messages } from '../i18n';
 import './SignupForm.css';
 
 type SignupData = {
@@ -26,19 +27,24 @@ const handleSubmit = (event: TargetedSubmitEvent<HTMLFormElement>) => {
   console.log('signup submitted', toSignupData(event.currentTarget));
 };
 
-export function SignupForm() {
+// Only this island's slice of the catalog is serialized into the page, not the whole catalog.
+type SignupFormProps = {
+  copy: Messages['signup'];
+};
+
+export function SignupForm({ copy }: SignupFormProps) {
   return (
     <form class="signup-form stack" onSubmit={handleSubmit}>
       <label class="signup-form__field stack">
-        <span class="signup-form__label">Full name</span>
+        <span class="signup-form__label">{copy.fullName}</span>
         <input class="signup-form__input" name="fullname" autocomplete="name" required />
       </label>
       <label class="signup-form__field stack">
-        <span class="signup-form__label">Email</span>
+        <span class="signup-form__label">{copy.email}</span>
         <input class="signup-form__input" name="email" type="email" autocomplete="email" required />
       </label>
       <label class="signup-form__field stack">
-        <span class="signup-form__label">Password</span>
+        <span class="signup-form__label">{copy.password}</span>
         <input
           class="signup-form__input"
           name="password"
@@ -49,7 +55,7 @@ export function SignupForm() {
         />
       </label>
       <button class="signup-form__submit" type="submit">
-        Sign up
+        {copy.submit}
       </button>
     </form>
   );

@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "title": "Ciao Astro"
+  },
+  "home": {
+    "heading": "Ciao Astro",
+    "intro": "Todo en esta página es HTML estático excepto el formulario de abajo, que es una isla de Preact.",
+    "menuLabLink": "Laboratorio de menús",
+    "menuLabDescription": "experimentos de navegación adaptable."
+  },
+  "languageSwitcher": {
+    "label": "Idioma"
+  },
+  "signup": {
+    "fullName": "Nombre completo",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Registrarse"
+  }
+}

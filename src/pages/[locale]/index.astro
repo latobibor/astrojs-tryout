@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SignupForm } from '../../components/SignupForm';
+import LanguageSwitcher from '../../components/LanguageSwitcher.astro';
+import { locales, type Locale } from '../../i18n/config';
+import { getMessages } from '../../i18n';
+
+export const getStaticPaths = (() =>
+  locales.map((locale) => ({ params: { locale }, props: { locale } }))) satisfies GetStaticPaths;
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = getMessages(locale);
+---
+
+<BaseLayout title={t.meta.title} locale={locale}>
+  <LanguageSwitcher locale={locale} label={t.languageSwitcher.label} />
+  <h1>{t.home.heading}</h1>
+  <p>{t.home.intro}</p>
+  <SignupForm client:load copy={t.signup} />
+  <p><a href="/menus/">{t.home.menuLabLink}</a>: {t.home.menuLabDescription}</p>
+</BaseLayout>

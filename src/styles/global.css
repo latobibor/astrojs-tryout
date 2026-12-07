@@ -46,3 +46,11 @@ button {
   margin-inline: auto;
   padding-inline: var(--space-s-m);
 }
+
+/* Every Layout: Cluster */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-space, var(--space-s));
+}

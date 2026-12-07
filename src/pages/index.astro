@@ -1,11 +1,7 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SignupForm } from '../components/SignupForm';
----
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { defaultLocale } from '../i18n/config';
 
-<BaseLayout title="Ciao Astro">
-  <h1>Ciao Astro</h1>
-  <p>Everything on this page is static HTML except the form below, which is a Preact island.</p>
-  <SignupForm client:load />
-  <p><a href="/menus/">Menu lab</a>: responsive navigation experiments.</p>
-</BaseLayout>
+// Static build emits a meta-refresh page; an edge redirect (e.g. Accept-Language based) can replace it later.
+return Astro.redirect(getRelativeLocaleUrl(defaultLocale));
+---
