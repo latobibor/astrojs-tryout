@@ -5,6 +5,8 @@ import { SignupForm } from '../../components/SignupForm';
 import LanguageSwitcher from '../../components/LanguageSwitcher.astro';
 import { locales, type Locale } from '../../i18n/config';
 import { getMessages } from '../../i18n';
+import { Picture } from 'astro:assets';
+import randomBg from './images/random-bg.webp';
 
 export const getStaticPaths = (() =>
   locales.map((locale) => ({ params: { locale }, props: { locale } }))) satisfies GetStaticPaths;
@@ -19,6 +21,18 @@ const t = getMessages(locale);
   <LanguageSwitcher locale={locale} label={t.languageSwitcher.label} />
   <h1>{t.home.heading}</h1>
   <p>{t.home.intro}</p>
+  {/* 45rem ≈ the 60ch .center measure at the largest --step-0; Astro adds the 2× DPR candidates itself. */}
+  <Picture
+    src={randomBg}
+    formats={['avif']}
+    fallbackFormat="webp"
+    layout="constrained"
+    width={720}
+    sizes="min(100vw, 45rem)"
+    quality={65}
+    priority
+    alt="Some random birds that happened to be there"
+  />
   <SignupForm client:load copy={t.signup} />
   <p><a href="/menus/">{t.home.menuLabLink}</a>: {t.home.menuLabDescription}</p>
 </BaseLayout>

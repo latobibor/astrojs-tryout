@@ -23,6 +23,13 @@ h1 {
   line-height: 1.1;
 }
 
+img,
+picture {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
 input,
 button {
   font: inherit;
