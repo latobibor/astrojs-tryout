@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Site menu: "Menu plus links"
+   Fluid inside each mode, one mode switch, no JavaScript.
+   ========================================================================== */
+
+:root {
+  /* Theme: map these to the project's own tokens. */
+  --nav-bg: #fff;
+  --nav-ink: #0a2a33;
+  --nav-line: #c9dadd;
+  --nav-active: #e2f0f1;
+  --nav-accent: #0b5563;
+  --nav-on-accent: #fff;
+  --nav-cue: #ff6a3d;
+
+  /* Touch sizes follow fingers and text size, never screen width. */
+  --nav-target: 2.5rem;
+  --nav-bar: calc(var(--nav-target) + 1rem);
+  --nav-dock: 0px;
+
+  /* Utopia-style clamps, 360px to 1240px of header width.
+     slope = (max - min) / (1240 - 360), intercept = min - 360 * slope */
+  --nav-text: clamp(1rem, 0.9744rem + 0.1136cqi, 1.0625rem);     /* 16 to 17px */
+  --nav-pad: clamp(0.75rem, 0.5966rem + 0.6818cqi, 1.125rem);    /* 12 to 18px */
+  --nav-gutter: clamp(1rem, 0.5909rem + 1.8182cqi, 2rem);        /* 16 to 32px */
+
+  scroll-padding-block: var(--nav-bar) var(--nav-dock);
+}
+
+/* Any touch input at all, including touchscreen laptops: bigger targets. */
+@media (any-pointer: coarse) {
+  :root { --nav-target: 3rem; }
+}
+/* Phone held sideways: keep the targets, drop the padding around them. */
+@media (pointer: coarse) and (height < 30em) {
+  :root { --nav-bar: var(--nav-target); }
+}
+
+/* Top bar ---------------------------------------------------------------- */
+.nav-bar {
+  container-type: inline-size;
+  position: sticky; inset-block-start: 0; z-index: 10;
+  background: var(--nav-bg); color: var(--nav-ink);
+  border-block-end: 1px solid var(--nav-line);
+}
+.nav-bar nav {
+  timeline-scope: --nav-strip;
+  display: flex; align-items: center; gap: var(--nav-pad);
+  block-size: var(--nav-bar);
+  padding-inline:
+    max(var(--nav-gutter), env(safe-area-inset-left))
+    max(var(--nav-gutter), env(safe-area-inset-right));
+  font-size: var(--nav-text);
+}
+.nav-brand { flex: 0 1 auto; min-inline-size: min-content; line-height: 1.15; }
+
+/* Links that don't fit wrap to a second row, which is clipped. The browser
+   measures the real labels, so there are no widths to maintain. */
+.nav-strip {
+  flex: 1; min-inline-size: 0;
+  display: flex; flex-wrap: wrap;
+  block-size: var(--nav-target);
+  overflow: hidden;                      /* must be hidden, not clip */
+  scroll-timeline: --nav-strip block;
+  margin: 0; padding: 0; list-style: none;
+}
+/* Holds the first row open, so even the first link can wrap out of sight
+   instead of being cut in half. */
+.nav-strip::before { content: ""; inline-size: 0; block-size: var(--nav-target); }
+.nav-strip a {
+  display: flex; align-items: center;
+  block-size: var(--nav-target); padding-inline: var(--nav-pad);
+  white-space: nowrap;
+}
+.nav-strip a:focus-visible { outline-offset: -3px; }
+
+.nav-open {
+  flex: none; margin-inline-start: auto;
+  display: flex; align-items: center;
+  min-block-size: var(--nav-target); padding-inline: var(--nav-pad);
+  white-space: nowrap;
+}
+.nav-open .label-narrow { display: none; }
+
+/* A scroll timeline is only active when something overflows. That makes it an
+   overflow detector: clipped links leave the tab order, and "More" appears.
+   Without support, "More" always shows and focusing a clipped link reveals it. */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  .nav-strip li {
+    animation: nav-hide-clipped linear both;
+    animation-timeline: view(block);
+  }
+  .nav-open {
+    visibility: hidden;
+    animation: nav-show-more linear both;
+    animation-timeline: --nav-strip;
+  }
+}
+@keyframes nav-hide-clipped { 0%, 25% { visibility: hidden; } 26%, 100% { visibility: visible; } }
+@keyframes nav-show-more { from, to { visibility: visible; } }
+
+/* Panel: one native popover, opened by the top or the bottom button. ------- */
+.nav-panel {
+  position: fixed; inset: var(--nav-bar) 0 auto auto;
+  inline-size: min(100%, 20rem);
+  max-block-size: calc(100dvh - var(--nav-bar));
+  margin: 0; padding: 0.5rem;
+  border: 1px solid var(--nav-line);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--nav-bg); color: var(--nav-ink);
+  opacity: 0; translate: 0 -0.5rem;
+  transition: opacity 0.2s, translate 0.2s,
+    display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+}
+.nav-panel:popover-open { opacity: 1; translate: 0; }
+@starting-style { .nav-panel:popover-open { opacity: 0; translate: 0 -0.5rem; } }
+.nav-panel ul { margin: 0; padding: 0; list-style: none; }
+.nav-panel a {
+  display: flex; align-items: center;
+  min-block-size: var(--nav-target); padding: 0.25rem 1rem;
+}
+
+.nav-bar a, .nav-panel a, .nav-dock a { color: inherit; text-decoration: none; border-radius: 0.5rem; }
+.nav-bar a[aria-current], .nav-panel a[aria-current], .nav-dock a[aria-current] {
+  background: var(--nav-active); font-weight: 600;
+}
+.nav-open { border: 1px solid var(--nav-line); border-radius: 0.5rem; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+:is(.nav-bar, .nav-dock) :focus-visible { outline: 3px solid var(--nav-cue); }
+@media (hover: hover) { :is(.nav-strip, .nav-panel) a:hover, .nav-open:hover { background: var(--nav-active); } }
+
+/* THE MODE SWITCH: 36em is the only layout width in this file. ------------- */
+.nav-dock { display: none; }
+
+@media (width < 36em) {
+  .nav-strip { display: none; }
+  .nav-open { visibility: visible; animation: none; }
+  .nav-open .label-wide { display: none; }
+  .nav-open .label-narrow { display: inline; }
+}
+
+/* Thumb dock: narrow AND touch-first. */
+@media (width < 36em) and (pointer: coarse) {
+  :root {
+    --nav-dock: calc(4.75rem + env(safe-area-inset-bottom));
+    scroll-padding-block-start: 0;
+  }
+  body { padding-block-end: var(--nav-dock); }
+  .nav-bar { position: static; }          /* one persistent bar is enough */
+
+  .nav-dock {
+    display: flex; gap: 0.5rem;
+    position: fixed; inset: auto 0 0; z-index: 11;
+    block-size: var(--nav-dock);
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--nav-bg); color: var(--nav-ink);
+    border-block-start: 1px solid var(--nav-line);
+  }
+  /* Slots share space by weight, but none shrinks below its longest word. */
+  .nav-dock > * {
+    flex: 1 1 0; min-inline-size: min-content;
+    display: flex; align-items: center; justify-content: center;
+    min-block-size: 3.75rem;              /* about 10mm: edge taps are the least accurate */
+    padding-inline: 0.25rem; border-radius: 0.875rem;
+    font-size: 1rem; font-weight: 600; line-height: 1.15; text-align: center;
+  }
+  .nav-dock button {
+    flex-grow: 1.5; position: relative; border: 0;
+    background: var(--nav-accent); color: var(--nav-on-accent);
+    font-family: inherit; font-size: 1.125rem; cursor: pointer;
+  }
+
+  /* The panel rises from the dock, whichever button opened it. */
+  .nav-panel {
+    inset: auto 0 var(--nav-dock); inline-size: 100%;
+    max-block-size: calc(100dvh - var(--nav-dock) - 3rem);
+    border-width: 1px 0 0; border-radius: 1.25rem 1.25rem 0 0;
+    translate: 0 100%; transition-duration: 0.3s;
+  }
+  .nav-panel a { min-block-size: 3.25rem; }
+  .nav-panel::backdrop { background: rgb(8 30 38 / 0.5); inset-block-end: var(--nav-dock); }
+  @starting-style { .nav-panel:popover-open { opacity: 0; translate: 0 100%; } }
+
+  /* Menu becomes Close in place, so the thumb never moves. */
+  .nav-dock .label-close { display: none; }
+  :root:has(.nav-panel:popover-open) .nav-dock .label-close { display: inline; }
+  :root:has(.nav-panel:popover-open) .nav-dock .label-menu { display: none; }
+
+  /* Teaching cue: pressing the TOP button lights the bottom one, then fades. */
+  .nav-dock button::after {
+    content: ""; position: absolute; inset: -5px;
+    border: 4px solid var(--nav-cue); border-radius: inherit;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.4s 0.5s ease-in;
+  }
+  :root:has(.nav-open:active) .nav-dock button::after { opacity: 1; transition: none; }
+}
+
+/* Many sites reset animations with !important here. That would switch off the
+   overflow detector, so make sure the way into the menu is always visible. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-open { visibility: visible !important; }
+  .nav-panel, .nav-dock button::after { transition: none !important; }
+}

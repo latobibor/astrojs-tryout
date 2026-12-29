@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu reference</title>
+<link rel="stylesheet" href="menu.css">
+<style>*{box-sizing:border-box}body{margin:0;font:1rem/1.5 system-ui,sans-serif}main{padding:1rem;min-height:200vh}</style>
+</head>
+<body>
+
+<!-- MENU START -->
+<header class="nav-bar">
+  <nav aria-label="Main">
+    <a class="nav-brand" href="/"><strong>Tidewater Museum</strong></a>
+
+    <!-- Most important first: the last links move into "More" first. -->
+    <ul class="nav-strip" role="list">
+      <li><a href="/visit" aria-current="page">Visit</a></li>
+      <li><a href="/exhibitions">Exhibitions</a></li>
+      <li><a href="/tickets">Tickets</a></li>
+      <li><a href="/events">Events</a></li>
+      <li><a href="/collection">Collection</a></li>
+      <li><a href="/learn">Learn</a></li>
+      <li><a href="/shop">Shop</a></li>
+      <li><a href="/membership">Membership</a></li>
+      <li><a href="/about">About</a></li>
+    </ul>
+
+    <!-- The empty ontouchstart lets older iOS Safari apply :active. -->
+    <button class="nav-open" type="button" popovertarget="nav-panel" ontouchstart="">
+      <span class="label-wide">More</span><span class="label-narrow">Menu</span>
+    </button>
+
+    <!-- The full list, always, in the same order. -->
+    <div class="nav-panel" id="nav-panel" popover>
+      <ul role="list">
+        <li><a href="/visit" aria-current="page">Visit</a></li>
+        <li><a href="/exhibitions">Exhibitions</a></li>
+        <li><a href="/tickets">Tickets</a></li>
+        <li><a href="/events">Events</a></li>
+        <li><a href="/collection">Collection</a></li>
+        <li><a href="/learn">Learn</a></li>
+        <li><a href="/shop">Shop</a></li>
+        <li><a href="/membership">Membership</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+<!-- MENU END -->
+
+<main><h1>Visit</h1><p>Sample page. Resize the window, or emulate a touch device.</p><a href="#x">A link in the page</a></main>
+
+<!-- DOCK START: last in the body. The two links are the promoted destinations. -->
+<nav class="nav-dock" aria-label="Quick">
+  <a href="/visit" aria-current="page">Visit</a>
+  <button type="button" popovertarget="nav-panel">
+    <span class="label-menu">Menu</span><span class="label-close">Close</span>
+  </button>
+  <a href="/tickets">Tickets</a>
+</nav>
+<!-- DOCK END -->
+
+</body>
+</html>
