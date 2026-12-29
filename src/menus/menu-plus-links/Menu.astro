@@ -2,6 +2,7 @@
 import "./menu.css";
 import type { MenuGroup, MenuItem, MenuLink } from "../shared/data";
 import SubmenuLinks from "./SubmenuLinks.astro";
+import PopoverWithButton from "./PopoverWithButton.astro";
 
 type Props = {
   brand: MenuLink;
@@ -57,44 +58,6 @@ const groupCurrent = (group: MenuGroup) =>
         </li>
       ))}
     </ul>
-    {/* The empty ontouchstart lets older iOS Safari apply :active, which triggers the dock's ring. */}
-    <button
-      class="menu-bar__open"
-      type="button"
-      popovertarget="menu-panel"
-      ontouchstart=""
-    >
-      <span class="menu-bar__label--wide">More</span>
-      <span class="menu-bar__label--narrow">Menu</span>
-    </button>
-    <div class="menu-panel" id="menu-panel" popover>
-      <ul class="menu-panel__list" role="list">
-        {items.map((item) => (
-          <li>
-            {item.type === "group" && (
-              <details class="menu-panel__group" name="menu-panel">
-                <summary
-                  class="menu-link menu-panel__trigger"
-                  aria-current={groupCurrent(item)}
-                >
-                  {item.label}
-                </summary>
-                <SubmenuLinks group={item} currentHref={currentHref} />
-              </details>
-            )}
-
-            {item.type !== "group" && (
-              <a
-                class="menu-link"
-                href={item.href}
-                aria-current={ariaCurrent(item.href)}
-              >
-                {item.label}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <PopoverWithButton items={items} currentHref={currentHref} />
   </nav>
 </header>
