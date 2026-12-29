@@ -1,2 +1,56 @@
 # astrojs-tryout
-A little try out for AstroJS
+
+UX research written on an [Astro](https://astro.build) bed. Each lab takes one interface problem, builds several working answers to it, and reviews them side by side on real devices.
+
+The goal is a component library: reusable design ideas, tested and documented, ready to copy into other projects. The library doesn't exist yet; the labs decide what goes into it.
+
+## How an idea becomes a component
+
+1. **Research:** collect sources and constraints, and write down the trade-offs.
+2. **Build:** implement the alternatives as real pages, all with the same content.
+3. **Review:** try each one by thumb, mouse and keyboard, and record the verdict next to the code.
+4. **Extract:** turn the winner, or a combination of winners, into a component that works outside the lab.
+
+## Labs
+
+### Menus (`/menus/`)
+
+How should a two-level site menu with 3–14 top-level items work, from a 320px phone to a 2560px monitor? There are seven alternatives, each viewable with 3, 5, 7, 10 and 14 items.
+
+- **Status:** built and reviewed; nothing extracted yet.
+- **Favourites so far:** bottom sheet on mobile, Priority+ on desktop.
+- **Next:** [an implementation brief](llm-briefs/UX-friendly-menu-implementation-brief.md) for a menu that combines the two ideas, for one-level menus.
+- **Background:** [research notes and sources](src/pages/menus/research.md).
+
+## Running it
+
+Requires Node.js 22.23.4 or later.
+
+```sh
+npm install
+npm start
+```
+
+| Command | What it does |
+|---|---|
+| `npm start` | Starts the dev server |
+| `npm run build` | Type-checks, then builds to `dist/` |
+| `npm run preview` | Serves the build locally |
+| `npm run deploy` | Builds and deploys to Cloudflare |
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| `src/menus/<alternative>/` | One menu alternative: markup, styles and review |
+| `src/menus/shared/` | Sample menu data and the list of alternatives |
+| `src/menus/lab/` | Lab pages' layout and styles |
+| `src/pages/menus/` | Lab routes and research notes |
+| `src/styles/` | Fluid type and space tokens, base styles, layout primitives |
+| `llm-briefs/` | Implementation briefs for coding agents, with reference HTML and CSS |
+
+The home page is a separate sandbox for Astro features: translations, images and a Preact form.
+
+## License
+
+See [LICENSE](LICENSE).
