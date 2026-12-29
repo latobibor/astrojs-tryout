@@ -1,7 +1,7 @@
 ---
-import './menu.css';
-import type { MenuGroup, MenuItem, MenuLink } from '../shared/data';
-import SubmenuLinks from './SubmenuLinks.astro';
+import "./menu.css";
+import type { MenuGroup, MenuItem, MenuLink } from "../shared/data";
+import SubmenuLinks from "./SubmenuLinks.astro";
 
 type Props = {
   brand: MenuLink;
@@ -11,68 +11,89 @@ type Props = {
 };
 
 const { brand, items, currentHref } = Astro.props;
-const ariaCurrent = (href: string) => (href === currentHref ? 'page' : undefined);
+const ariaCurrent = (href: string) =>
+  href === currentHref ? "page" : undefined;
+
 // "true" rather than "page": the trigger contains the current page but doesn't link to it.
 const groupCurrent = (group: MenuGroup) =>
-  [group, ...group.children].some((link) => link.href === currentHref) ? 'true' : undefined;
+  [group, ...group.children].some((link) => link.href === currentHref)
+    ? "true"
+    : undefined;
 ---
 
 <header class="mpl-bar">
   <nav class="mpl-bar__inner" aria-label="Main">
-    <a class="mpl-bar__brand" href={brand.href}>{brand.label}</a>
+    <a class="mpl-bar__brand" href={brand.href}>
+      {brand.label}
+    </a>
     {/* Explicit list roles: Safari drops list semantics when list-style is none. */}
     <ul class="mpl-bar__strip" role="list">
-      {
-        items.map((item) => (
-          <li class="mpl-bar__item" style={`--mpl-anchor: --mpl-${item.slug}`}>
-            {item.type === 'group' ? (
-              <>
-                <button
-                  class="mpl-bar__link mpl-bar__trigger"
-                  type="button"
-                  popovertarget={`mpl-group-${item.slug}`}
-                  aria-current={groupCurrent(item)}
-                >
-                  {item.label}
-                </button>
-                <div class="mpl-dropdown" id={`mpl-group-${item.slug}`} popover>
-                  <SubmenuLinks group={item} currentHref={currentHref} />
-                </div>
-              </>
-            ) : (
-              <a class="mpl-bar__link" href={item.href} aria-current={ariaCurrent(item.href)}>
+      {items.map((item) => (
+        <li class="mpl-bar__item" style={`--mpl-anchor: --mpl-${item.slug}`}>
+          {item.type === "group" && (
+            <>
+              <button
+                class="mpl-bar__link mpl-bar__trigger"
+                type="button"
+                popovertarget={`mpl-group-${item.slug}`}
+                aria-current={groupCurrent(item)}
+              >
                 {item.label}
-              </a>
-            )}
-          </li>
-        ))
-      }
+              </button>
+              <div class="mpl-dropdown" id={`mpl-group-${item.slug}`} popover>
+                <SubmenuLinks group={item} currentHref={currentHref} />
+              </div>
+            </>
+          )}
+          {item.type !== "group" && (
+            <a
+              class="mpl-bar__link"
+              href={item.href}
+              aria-current={ariaCurrent(item.href)}
+            >
+              {item.label}
+            </a>
+          )}
+        </li>
+      ))}
     </ul>
     {/* The empty ontouchstart lets older iOS Safari apply :active, which triggers the dock's ring. */}
-    <button class="mpl-bar__open" type="button" popovertarget="mpl-panel" ontouchstart="">
+    <button
+      class="mpl-bar__open"
+      type="button"
+      popovertarget="mpl-panel"
+      ontouchstart=""
+    >
       <span class="mpl-bar__label--wide">More</span>
       <span class="mpl-bar__label--narrow">Menu</span>
     </button>
     <div class="mpl-panel" id="mpl-panel" popover>
       <ul class="mpl-panel__list" role="list">
-        {
-          items.map((item) => (
-            <li>
-              {item.type === 'group' ? (
-                <details class="mpl-panel__group" name="mpl-panel">
-                  <summary class="mpl-link mpl-panel__trigger" aria-current={groupCurrent(item)}>
-                    {item.label}
-                  </summary>
-                  <SubmenuLinks group={item} currentHref={currentHref} />
-                </details>
-              ) : (
-                <a class="mpl-link" href={item.href} aria-current={ariaCurrent(item.href)}>
+        {items.map((item) => (
+          <li>
+            {item.type === "group" && (
+              <details class="mpl-panel__group" name="mpl-panel">
+                <summary
+                  class="mpl-link mpl-panel__trigger"
+                  aria-current={groupCurrent(item)}
+                >
                   {item.label}
-                </a>
-              )}
-            </li>
-          ))
-        }
+                </summary>
+                <SubmenuLinks group={item} currentHref={currentHref} />
+              </details>
+            )}
+
+            {item.type !== "group" && (
+              <a
+                class="mpl-link"
+                href={item.href}
+                aria-current={ariaCurrent(item.href)}
+              >
+                {item.label}
+              </a>
+            )}
+          </li>
+        ))}
       </ul>
     </div>
   </nav>
