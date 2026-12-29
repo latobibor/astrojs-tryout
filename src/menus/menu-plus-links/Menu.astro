@@ -1,7 +1,7 @@
 ---
 import "./menu.css";
-import type { MenuGroup, MenuItem, MenuLink } from "../shared/data";
-import SubmenuLinks from "./SubmenuLinks.astro";
+import type { MenuItem, MenuLink } from "../shared/data";
+import MenuStrip from "./MenuStrip.astro";
 import PopoverWithButton from "./PopoverWithButton.astro";
 
 type Props = {
@@ -12,14 +12,6 @@ type Props = {
 };
 
 const { brand, items, currentHref } = Astro.props;
-const ariaCurrent = (href: string) =>
-  href === currentHref ? "page" : undefined;
-
-// "true" rather than "page": the trigger contains the current page but doesn't link to it.
-const groupCurrent = (group: MenuGroup) =>
-  [group, ...group.children].some((link) => link.href === currentHref)
-    ? "true"
-    : undefined;
 ---
 
 <header class="menu-bar">
@@ -27,37 +19,7 @@ const groupCurrent = (group: MenuGroup) =>
     <a class="menu-bar__brand" href={brand.href}>
       {brand.label}
     </a>
-    {/* Explicit list roles: Safari drops list semantics when list-style is none. */}
-    <ul class="menu-bar__strip" role="list">
-      {items.map((item) => (
-        <li class="menu-bar__item" style={`--menu-anchor: --menu-${item.slug}`}>
-          {item.type === "group" && (
-            <>
-              <button
-                class="menu-bar__link menu-bar__trigger"
-                type="button"
-                popovertarget={`menu-group-${item.slug}`}
-                aria-current={groupCurrent(item)}
-              >
-                {item.label}
-              </button>
-              <div class="menu-dropdown" id={`menu-group-${item.slug}`} popover>
-                <SubmenuLinks group={item} currentHref={currentHref} />
-              </div>
-            </>
-          )}
-          {item.type !== "group" && (
-            <a
-              class="menu-bar__link"
-              href={item.href}
-              aria-current={ariaCurrent(item.href)}
-            >
-              {item.label}
-            </a>
-          )}
-        </li>
-      ))}
-    </ul>
+    <MenuStrip items={items} currentHref={currentHref} />
     <PopoverWithButton items={items} currentHref={currentHref} />
   </nav>
 </header>
