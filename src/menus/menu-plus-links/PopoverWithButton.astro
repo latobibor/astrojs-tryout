@@ -21,13 +21,7 @@ const groupCurrent = (group: MenuGroup) =>
 ---
 
 <Fragment>
-  {/* The empty ontouchstart lets older iOS Safari apply :active, which triggers the dock's ring. */}
-  <button
-    class="menu-bar__open"
-    type="button"
-    popovertarget="menu-panel"
-    ontouchstart=""
-  >
+  <button class="menu-bar__open" type="button" popovertarget="menu-panel">
     <span class="menu-bar__label--wide">More</span>
     <span class="menu-bar__label--narrow">Menu</span>
   </button>
