@@ -39,7 +39,7 @@ export const alternatives = [
     name: 'Menu plus links',
     swap: 'Content-measured (scroll timeline) + viewport and input modality (36em, pointer: coarse → bottom bar)',
     js: 'None (popover)',
-    summary: 'Priority+ and bottom sheet combined, one level only. Wide screens show the links that fit plus "More"; phones get a bottom bar with "Menu" between two promoted links.',
+    summary: 'Priority+ and bottom sheet combined. Wide screens show the links that fit plus "More"; phones get a bottom bar with "Menu" between two promoted links.',
   },
   {
     id: 'sidebar-tree',

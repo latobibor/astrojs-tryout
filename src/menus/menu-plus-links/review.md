@@ -12,7 +12,7 @@ The panel always lists every link, including the ones already visible in the bar
 
 Links that don't fit wrap onto a second row, which is clipped. A CSS scroll timeline is active only while its container overflows, so it works as the detector that hides clipped links and shows "More". In browsers without scroll-driven animations, "More" is always visible.
 
-This design covers one level only. Items that have a submenu in the other alternatives link straight to their overview page here.
+The brief covered one level only; submenus were added on top of it. In the bar, an item with a submenu opens a dropdown. In the panel, it expands in place, one at a time. The two links in the bottom bar never open a submenu: they go straight to the overview page.
 
 The questions: do two promoted links earn their place in the bottom bar? Does the ring help people discover the bottom button? Is it confusing that the panel repeats links that are already visible?
 

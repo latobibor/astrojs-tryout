@@ -19,7 +19,7 @@ How should a two-level site menu with 3–14 top-level items work, from a 320px 
 
 - **Status:** seven alternatives reviewed, one awaiting review; nothing extracted yet.
 - **Favourites so far:** bottom sheet on mobile, Priority+ on desktop.
-- **Next:** review [Menu plus links](src/menus/menu-plus-links/review.md), which combines the two ideas for one-level menus. It follows [this brief](llm-briefs/UX-friendly-menu-implementation-brief.md).
+- **Next:** review [Menu plus links](src/menus/menu-plus-links/review.md), which combines the two ideas. It follows [this brief](llm-briefs/UX-friendly-menu-implementation-brief.md), with submenus added.
 - **Background:** [research notes and sources](src/pages/menus/research.md).
 
 ## Running it

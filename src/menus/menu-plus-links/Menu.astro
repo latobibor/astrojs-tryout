@@ -1,6 +1,7 @@
 ---
 import './menu.css';
-import type { MenuItem, MenuLink } from '../shared/data';
+import type { MenuGroup, MenuItem, MenuLink } from '../shared/data';
+import SubmenuLinks from './SubmenuLinks.astro';
 
 type Props = {
   brand: MenuLink;
@@ -11,6 +12,9 @@ type Props = {
 
 const { brand, items, currentHref } = Astro.props;
 const ariaCurrent = (href: string) => (href === currentHref ? 'page' : undefined);
+// "true" rather than "page": the trigger contains the current page but doesn't link to it.
+const groupCurrent = (group: MenuGroup) =>
+  [group, ...group.children].some((link) => link.href === currentHref) ? 'true' : undefined;
 ---
 
 <header class="mpl-bar">
@@ -20,10 +24,26 @@ const ariaCurrent = (href: string) => (href === currentHref ? 'page' : undefined
     <ul class="mpl-bar__strip" role="list">
       {
         items.map((item) => (
-          <li class="mpl-bar__item">
-            <a class="mpl-bar__link" href={item.href} aria-current={ariaCurrent(item.href)}>
-              {item.label}
-            </a>
+          <li class="mpl-bar__item" style={`--mpl-anchor: --mpl-${item.slug}`}>
+            {item.type === 'group' ? (
+              <>
+                <button
+                  class="mpl-bar__link mpl-bar__trigger"
+                  type="button"
+                  popovertarget={`mpl-group-${item.slug}`}
+                  aria-current={groupCurrent(item)}
+                >
+                  {item.label}
+                </button>
+                <div class="mpl-dropdown" id={`mpl-group-${item.slug}`} popover>
+                  <SubmenuLinks group={item} currentHref={currentHref} />
+                </div>
+              </>
+            ) : (
+              <a class="mpl-bar__link" href={item.href} aria-current={ariaCurrent(item.href)}>
+                {item.label}
+              </a>
+            )}
           </li>
         ))
       }
@@ -38,9 +58,18 @@ const ariaCurrent = (href: string) => (href === currentHref ? 'page' : undefined
         {
           items.map((item) => (
             <li>
-              <a class="mpl-panel__link" href={item.href} aria-current={ariaCurrent(item.href)}>
-                {item.label}
-              </a>
+              {item.type === 'group' ? (
+                <details class="mpl-panel__group" name="mpl-panel">
+                  <summary class="mpl-link mpl-panel__trigger" aria-current={groupCurrent(item)}>
+                    {item.label}
+                  </summary>
+                  <SubmenuLinks group={item} currentHref={currentHref} />
+                </details>
+              ) : (
+                <a class="mpl-link" href={item.href} aria-current={ariaCurrent(item.href)}>
+                  {item.label}
+                </a>
+              )}
             </li>
           ))
         }
