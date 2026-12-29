@@ -15,11 +15,11 @@ The goal is a component library: reusable design ideas, tested and documented, r
 
 ### Menus (`/menus/`)
 
-How should a two-level site menu with 3–14 top-level items work, from a 320px phone to a 2560px monitor? There are seven alternatives, each viewable with 3, 5, 7, 10 and 14 items.
+How should a two-level site menu with 3–14 top-level items work, from a 320px phone to a 2560px monitor? There are eight alternatives, each viewable with 3, 5, 7, 10 and 14 items.
 
-- **Status:** built and reviewed; nothing extracted yet.
+- **Status:** seven alternatives reviewed, one awaiting review; nothing extracted yet.
 - **Favourites so far:** bottom sheet on mobile, Priority+ on desktop.
-- **Next:** [an implementation brief](llm-briefs/UX-friendly-menu-implementation-brief.md) for a menu that combines the two ideas, for one-level menus.
+- **Next:** review [Menu plus links](src/menus/menu-plus-links/review.md), which combines the two ideas for one-level menus. It follows [this brief](llm-briefs/UX-friendly-menu-implementation-brief.md).
 - **Background:** [research notes and sources](src/pages/menus/research.md).
 
 ## Running it

@@ -1,0 +1,50 @@
+---
+import './menu.css';
+import type { MenuItem, MenuLink } from '../shared/data';
+
+type Props = {
+  brand: MenuLink;
+  /** Most important first: the last links move into "More" first. */
+  items: MenuItem[];
+  currentHref?: string;
+};
+
+const { brand, items, currentHref } = Astro.props;
+const ariaCurrent = (href: string) => (href === currentHref ? 'page' : undefined);
+---
+
+<header class="mpl-bar">
+  <nav class="mpl-bar__inner" aria-label="Main">
+    <a class="mpl-bar__brand" href={brand.href}>{brand.label}</a>
+    {/* Explicit list roles: Safari drops list semantics when list-style is none. */}
+    <ul class="mpl-bar__strip" role="list">
+      {
+        items.map((item) => (
+          <li class="mpl-bar__item">
+            <a class="mpl-bar__link" href={item.href} aria-current={ariaCurrent(item.href)}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {/* The empty ontouchstart lets older iOS Safari apply :active, which triggers the dock's ring. */}
+    <button class="mpl-bar__open" type="button" popovertarget="mpl-panel" ontouchstart="">
+      <span class="mpl-bar__label--wide">More</span>
+      <span class="mpl-bar__label--narrow">Menu</span>
+    </button>
+    <div class="mpl-panel" id="mpl-panel" popover>
+      <ul class="mpl-panel__list" role="list">
+        {
+          items.map((item) => (
+            <li>
+              <a class="mpl-panel__link" href={item.href} aria-current={ariaCurrent(item.href)}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+</header>

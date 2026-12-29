@@ -1,0 +1,396 @@
+:root {
+  --mpl-active: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  --mpl-on-accent: #fff;
+  --mpl-cue: #ff6a3d;
+
+  /* Touch sizes follow fingers and text size, never screen width. */
+  --mpl-target: var(--target-size);
+  --mpl-bar-size: calc(var(--mpl-target) + 1rem);
+  --mpl-dock-size: 0px;
+
+  scroll-padding-block: var(--mpl-bar-size) var(--mpl-dock-size);
+}
+
+/* Any touch input at all, including touchscreen laptops. */
+@media (any-pointer: coarse) {
+  :root {
+    --mpl-target: max(var(--target-size), 3rem);
+  }
+}
+
+/* Phone held sideways: keep the targets, drop the padding around them. */
+@media (pointer: coarse) and (height < 30em) {
+  :root {
+    --mpl-bar-size: var(--mpl-target);
+  }
+}
+
+.mpl-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  border-block-end: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.mpl-bar__inner {
+  --mpl-gutter: max(var(--space-s-m), (100% - var(--wrapper-max)) / 2);
+
+  timeline-scope: --mpl-strip;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs-s);
+  block-size: var(--mpl-bar-size);
+  padding-inline: max(var(--mpl-gutter), env(safe-area-inset-left)) max(var(--mpl-gutter), env(safe-area-inset-right));
+}
+
+.mpl-bar__brand {
+  flex: 0 1 auto;
+  min-inline-size: min-content;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/*
+ * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
+ * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
+ */
+.mpl-bar__strip {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  block-size: var(--mpl-target);
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  scroll-timeline: --mpl-strip block;
+}
+
+/* Holds the first row open, so even the first link can wrap out of sight instead of being cut in half. */
+.mpl-bar__strip::before {
+  content: '';
+  inline-size: 0;
+  block-size: var(--mpl-target);
+}
+
+.mpl-bar__link {
+  display: flex;
+  align-items: center;
+  block-size: var(--mpl-target);
+  padding-inline: var(--space-xs-s);
+  white-space: nowrap;
+}
+
+.mpl-bar__open {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-block-size: var(--mpl-target);
+  margin-inline-start: auto;
+  padding-inline: var(--space-xs-s);
+  border: 1px solid var(--color-border);
+  border-radius: var(--space-2xs);
+  color: inherit;
+  background: none;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  anchor-name: --mpl-open;
+}
+
+.mpl-bar__label--narrow {
+  display: none;
+}
+
+/*
+ * A scroll timeline is only active when something overflows, which makes it an overflow detector: clipped links leave
+ * the tab order and "More" appears. Without support, "More" always shows and focusing a clipped link reveals it.
+ *
+ * Longhands on purpose: the production minifier folds animation-timeline into the animation shorthand, which browsers
+ * reject, so the detector would work in dev and fail in the build.
+ */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  .mpl-bar__item {
+    animation-name: mpl-hide-clipped;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view(block);
+  }
+
+  .mpl-bar__open {
+    visibility: hidden;
+    animation-name: mpl-show-more;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --mpl-strip;
+  }
+}
+
+@keyframes mpl-hide-clipped {
+  0%,
+  25% {
+    visibility: hidden;
+  }
+
+  26%,
+  100% {
+    visibility: visible;
+  }
+}
+
+@keyframes mpl-show-more {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+/* One native popover, opened by the top or the bottom button. */
+.mpl-panel {
+  position: fixed;
+  inset: auto;
+  inset-block-start: var(--mpl-bar-size);
+  inset-inline-end: 0;
+  inline-size: min(100%, 20rem);
+  max-block-size: calc(100dvh - var(--mpl-bar-size));
+  margin: 0;
+  padding: var(--space-2xs);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: var(--color-surface);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  translate: 0 -0.5rem;
+  transition:
+    opacity 0.2s,
+    translate 0.2s,
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete;
+}
+
+/* The bar isn't at the top of the viewport while something above it, such as the lab bar, is still on screen. */
+@supports (position-area: block-end) {
+  .mpl-panel {
+    --mpl-panel-gap: calc((var(--mpl-bar-size) - var(--mpl-target)) / 2);
+
+    position-anchor: --mpl-open;
+    position-area: block-end span-inline-start;
+    inset: auto;
+    max-block-size: calc(100% - var(--mpl-panel-gap));
+    margin-block-start: var(--mpl-panel-gap);
+  }
+}
+
+.mpl-panel:popover-open {
+  opacity: 1;
+  translate: 0;
+}
+
+@starting-style {
+  .mpl-panel:popover-open {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+.mpl-panel__list {
+  padding: 0;
+  list-style: none;
+}
+
+.mpl-panel__link {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--mpl-target);
+  padding: var(--space-3xs) var(--space-s);
+}
+
+.mpl-bar__brand,
+.mpl-bar__link,
+.mpl-panel__link,
+.mpl-dock__slot {
+  border-radius: var(--space-2xs);
+  color: inherit;
+  text-decoration: none;
+}
+
+:is(.mpl-bar__link, .mpl-panel__link, .mpl-dock__slot)[aria-current] {
+  background: var(--mpl-active);
+  font-weight: 600;
+}
+
+:is(.mpl-bar, .mpl-dock) :focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The strip clips anything outside it, and the panel scrolls: draw the outline inside. */
+:is(.mpl-bar__link, .mpl-panel__link):focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  :is(.mpl-bar__link, .mpl-panel__link, .mpl-bar__open):hover {
+    background: var(--mpl-active);
+  }
+}
+
+.mpl-dock {
+  display: none;
+}
+
+/* The mode switch. 36em is the only layout width here, and it must track the viewport because the dock does. */
+@media (width < 36em) {
+  .mpl-bar__strip {
+    display: none;
+  }
+
+  .mpl-bar__open {
+    visibility: visible;
+    animation: none;
+  }
+
+  .mpl-bar__label--wide {
+    display: none;
+  }
+
+  .mpl-bar__label--narrow {
+    display: inline;
+  }
+}
+
+/* Thumb dock: narrow and touch-first. */
+@media (width < 36em) and (pointer: coarse) {
+  :root {
+    --mpl-dock-size: calc(4.75rem + env(safe-area-inset-bottom));
+
+    scroll-padding-block-start: 0;
+  }
+
+  body:has(.mpl-dock) {
+    padding-block-end: var(--mpl-dock-size);
+  }
+
+  /* One persistent bar is enough. */
+  .mpl-bar {
+    position: static;
+  }
+
+  .mpl-dock {
+    display: flex;
+    gap: 0.5rem;
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 11;
+    block-size: var(--mpl-dock-size);
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+
+  /* Slots share space by weight, but none shrinks below its longest word. */
+  .mpl-dock__slot {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: min-content;
+    /* About 10mm: taps near the edge are the least accurate. */
+    min-block-size: 3.75rem;
+    padding-inline: 0.25rem;
+    border-radius: 0.875rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .mpl-dock__toggle {
+    position: relative;
+    flex-grow: 1.5;
+    border: 0;
+    color: var(--mpl-on-accent);
+    background: var(--color-accent);
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  /* The panel rises from the dock, whichever button opened it. */
+  .mpl-panel {
+    position-area: none;
+    inset-block: auto var(--mpl-dock-size);
+    inset-inline: 0;
+    inline-size: 100%;
+    max-block-size: calc(100dvh - var(--mpl-dock-size) - 3rem);
+    margin: 0;
+    border-width: 1px 0 0;
+    border-start-start-radius: 1.25rem;
+    border-start-end-radius: 1.25rem;
+    translate: 0 100%;
+    transition-duration: 0.3s;
+  }
+
+  .mpl-panel__link {
+    min-block-size: 3.25rem;
+  }
+
+  /* Leaves the dock uncovered, so its Close button stays bright. */
+  .mpl-panel::backdrop {
+    inset-block-end: var(--mpl-dock-size);
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  @starting-style {
+    .mpl-panel:popover-open {
+      opacity: 0;
+      translate: 0 100%;
+    }
+  }
+
+  /* Menu becomes Close in place, so the thumb never moves. */
+  .mpl-dock__label--close,
+  :root:has(.mpl-panel:popover-open) .mpl-dock__label--menu {
+    display: none;
+  }
+
+  :root:has(.mpl-panel:popover-open) .mpl-dock__label--close {
+    display: inline;
+  }
+
+  /* Teaching cue: pressing the top button lights the bottom one, then fades. */
+  .mpl-dock__toggle::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 4px solid var(--mpl-cue);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.4s 0.5s ease-in;
+  }
+
+  :root:has(.mpl-bar__open:active) .mpl-dock__toggle::after {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/*
+ * Many sites reset animations with !important here, which would switch off the overflow detector. Keep the way into
+ * the menu visible even then.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .mpl-bar__open {
+    visibility: visible !important;
+  }
+
+  .mpl-panel,
+  .mpl-dock__toggle::after {
+    transition: none !important;
+  }
+}

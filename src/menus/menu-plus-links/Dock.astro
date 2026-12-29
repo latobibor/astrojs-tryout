@@ -1,0 +1,23 @@
+---
+// Separate from Menu.astro because it belongs at the end of the body, after the page content in tab order.
+import './menu.css';
+import type { MenuItem } from '../shared/data';
+
+type Props = {
+  promoted: [MenuItem, MenuItem];
+  currentHref?: string;
+};
+
+const { promoted, currentHref } = Astro.props;
+const [first, second] = promoted;
+const ariaCurrent = (href: string) => (href === currentHref ? 'page' : undefined);
+---
+
+<nav class="mpl-dock" aria-label="Quick">
+  <a class="mpl-dock__slot" href={first.href} aria-current={ariaCurrent(first.href)}>{first.label}</a>
+  <button class="mpl-dock__slot mpl-dock__toggle" type="button" popovertarget="mpl-panel">
+    <span class="mpl-dock__label--menu">Menu</span>
+    <span class="mpl-dock__label--close">Close</span>
+  </button>
+  <a class="mpl-dock__slot" href={second.href} aria-current={ariaCurrent(second.href)}>{second.label}</a>
+</nav>

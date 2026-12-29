@@ -50,5 +50,10 @@ export type Size = (typeof sizes)[number];
 
 export const menuItems = (size: Size): MenuItem[] => allItems.slice(0, size);
 
+export const brand = link('Meridian Homes');
+
+// The two most important items, so they exist at every size.
+export const promotedItems: [MenuItem, MenuItem] = [allItems[0], allItems[1]];
+
 export const sizePaths = (() =>
   sizes.map((size) => ({ params: { size: String(size) }, props: { size } }))) satisfies GetStaticPaths;

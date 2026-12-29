@@ -35,6 +35,13 @@ export const alternatives = [
     summary: 'A full-width top "Menu" bar (plus a bottom bar on touch) raises the same bottom-anchored sheet. Only a mouse on a wide screen gets an inline top bar.',
   },
   {
+    id: 'menu-plus-links',
+    name: 'Menu plus links',
+    swap: 'Content-measured (scroll timeline) + viewport and input modality (36em, pointer: coarse → bottom bar)',
+    js: 'None (popover)',
+    summary: 'Priority+ and bottom sheet combined, one level only. Wide screens show the links that fit plus "More"; phones get a bottom bar with "Menu" between two promoted links.',
+  },
+  {
     id: 'sidebar-tree',
     name: 'Sidebar tree',
     swap: 'Container query (48rem)',
