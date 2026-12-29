@@ -1,7 +1,6 @@
 :root {
   --menu-active: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
   --menu-on-accent: #fff;
-  --menu-cue: #ff6a3d;
 
   /* Touch sizes follow fingers and text size, never screen width. */
   --menu-target: var(--target-size);
@@ -386,7 +385,6 @@
   }
 
   .menu-dock__toggle {
-    position: relative;
     flex-grow: 1.5;
     border: 0;
     color: var(--menu-on-accent);
@@ -436,23 +434,6 @@
   :root:has(.menu-panel:popover-open) .menu-dock__label--close {
     display: inline;
   }
-
-  /* Teaching cue: pressing the top button lights the bottom one, then fades. */
-  .menu-dock__toggle::after {
-    content: '';
-    position: absolute;
-    inset: -5px;
-    border: 4px solid var(--menu-cue);
-    border-radius: inherit;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 1.4s 0.5s ease-in;
-  }
-
-  :root:has(.menu-bar__open:active) .menu-dock__toggle::after {
-    opacity: 1;
-    transition: none;
-  }
 }
 
 /*
@@ -465,8 +446,7 @@
   }
 
   .menu-panel,
-  .menu-dropdown,
-  .menu-dock__toggle::after {
+  .menu-dropdown {
     transition: none !important;
   }
 }
