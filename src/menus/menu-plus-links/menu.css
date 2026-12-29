@@ -1,31 +1,31 @@
 :root {
-  --mpl-active: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
-  --mpl-on-accent: #fff;
-  --mpl-cue: #ff6a3d;
+  --menu-active: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  --menu-on-accent: #fff;
+  --menu-cue: #ff6a3d;
 
   /* Touch sizes follow fingers and text size, never screen width. */
-  --mpl-target: var(--target-size);
-  --mpl-bar-size: calc(var(--mpl-target) + 1rem);
-  --mpl-dock-size: 0px;
+  --menu-target: var(--target-size);
+  --menu-bar-size: calc(var(--menu-target) + 1rem);
+  --menu-dock-size: 0px;
 
-  scroll-padding-block: var(--mpl-bar-size) var(--mpl-dock-size);
+  scroll-padding-block: var(--menu-bar-size) var(--menu-dock-size);
 }
 
 /* Any touch input at all, including touchscreen laptops. */
 @media (any-pointer: coarse) {
   :root {
-    --mpl-target: max(var(--target-size), 3rem);
+    --menu-target: max(var(--target-size), 3rem);
   }
 }
 
 /* Phone held sideways: keep the targets, drop the padding around them. */
 @media (pointer: coarse) and (height < 30em) {
   :root {
-    --mpl-bar-size: var(--mpl-target);
+    --menu-bar-size: var(--menu-target);
   }
 }
 
-.mpl-bar {
+.menu-bar {
   position: sticky;
   inset-block-start: 0;
   z-index: 10;
@@ -34,18 +34,18 @@
   background: var(--color-surface);
 }
 
-.mpl-bar__inner {
-  --mpl-gutter: max(var(--space-s-m), (100% - var(--wrapper-max)) / 2);
+.menu-bar__inner {
+  --menu-gutter: max(var(--space-s-m), (100% - var(--wrapper-max)) / 2);
 
-  timeline-scope: --mpl-strip;
+  timeline-scope: --menu-strip;
   display: flex;
   align-items: center;
   gap: var(--space-xs-s);
-  block-size: var(--mpl-bar-size);
-  padding-inline: max(var(--mpl-gutter), env(safe-area-inset-left)) max(var(--mpl-gutter), env(safe-area-inset-right));
+  block-size: var(--menu-bar-size);
+  padding-inline: max(var(--menu-gutter), env(safe-area-inset-left)) max(var(--menu-gutter), env(safe-area-inset-right));
 }
 
-.mpl-bar__brand {
+.menu-bar__brand {
   flex: 0 1 auto;
   min-inline-size: min-content;
   font-weight: 700;
@@ -56,41 +56,41 @@
  * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
  * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
  */
-.mpl-bar__strip {
+.menu-bar__strip {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
   min-inline-size: 0;
-  block-size: var(--mpl-target);
+  block-size: var(--menu-target);
   padding: 0;
   overflow: hidden;
   list-style: none;
-  scroll-timeline: --mpl-strip block;
+  scroll-timeline: --menu-strip block;
 }
 
 /* Holds the first row open, so even the first link can wrap out of sight instead of being cut in half. */
-.mpl-bar__strip::before {
+.menu-bar__strip::before {
   content: '';
   inline-size: 0;
-  block-size: var(--mpl-target);
+  block-size: var(--menu-target);
 }
 
-.mpl-bar__link {
+.menu-bar__link {
   display: flex;
   align-items: center;
-  block-size: var(--mpl-target);
+  block-size: var(--menu-target);
   padding-inline: var(--space-xs-s);
   white-space: nowrap;
 }
 
-.mpl-bar__trigger {
+.menu-bar__trigger {
   border: 0;
   background: none;
   cursor: pointer;
-  anchor-name: var(--mpl-anchor);
+  anchor-name: var(--menu-anchor);
 }
 
-:is(.mpl-bar__trigger, .mpl-panel__trigger)::after {
+:is(.menu-bar__trigger, .menu-panel__trigger)::after {
   content: '';
   flex: none;
   inline-size: 0.4em;
@@ -102,30 +102,30 @@
   translate: 0 -0.15em;
 }
 
-[dir='rtl'] :is(.mpl-bar__trigger, .mpl-panel__trigger)::after {
+[dir='rtl'] :is(.menu-bar__trigger, .menu-panel__trigger)::after {
   rotate: -45deg;
 }
 
-.mpl-bar__trigger:has(+ :popover-open)::after,
-.mpl-panel__group[open] > .mpl-panel__trigger::after {
+.menu-bar__trigger:has(+ :popover-open)::after,
+.menu-panel__group[open] > .menu-panel__trigger::after {
   rotate: -135deg;
   translate: 0 0.15em;
 }
 
-[dir='rtl'] .mpl-bar__trigger:has(+ :popover-open)::after,
-[dir='rtl'] .mpl-panel__group[open] > .mpl-panel__trigger::after {
+[dir='rtl'] .menu-bar__trigger:has(+ :popover-open)::after,
+[dir='rtl'] .menu-panel__group[open] > .menu-panel__trigger::after {
   rotate: 135deg;
 }
 
-.mpl-bar__trigger:has(+ :popover-open) {
-  background: var(--mpl-active);
+.menu-bar__trigger:has(+ :popover-open) {
+  background: var(--menu-active);
 }
 
-.mpl-bar__open {
+.menu-bar__open {
   display: flex;
   flex: none;
   align-items: center;
-  min-block-size: var(--mpl-target);
+  min-block-size: var(--menu-target);
   margin-inline-start: auto;
   padding-inline: var(--space-xs-s);
   border: 1px solid var(--color-border);
@@ -135,10 +135,10 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  anchor-name: --mpl-open;
+  anchor-name: --menu-open;
 }
 
-.mpl-bar__label--narrow {
+.menu-bar__label--narrow {
   display: none;
 }
 
@@ -150,23 +150,23 @@
  * reject, so the detector would work in dev and fail in the build.
  */
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
-  .mpl-bar__item {
-    animation-name: mpl-hide-clipped;
+  .menu-bar__item {
+    animation-name: menu-hide-clipped;
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: view(block);
   }
 
-  .mpl-bar__open {
+  .menu-bar__open {
     visibility: hidden;
-    animation-name: mpl-show-more;
+    animation-name: menu-show-more;
     animation-timing-function: linear;
     animation-fill-mode: both;
-    animation-timeline: --mpl-strip;
+    animation-timeline: --menu-strip;
   }
 }
 
-@keyframes mpl-hide-clipped {
+@keyframes menu-hide-clipped {
   0%,
   25% {
     visibility: hidden;
@@ -178,7 +178,7 @@
   }
 }
 
-@keyframes mpl-show-more {
+@keyframes menu-show-more {
   from,
   to {
     visibility: visible;
@@ -189,14 +189,14 @@
  * The panel is one native popover, opened by the top or the bottom button. Dropdowns are popovers too, because the top
  * layer is the only way out of the clipped strip.
  */
-.mpl-panel,
-.mpl-dropdown {
+.menu-panel,
+.menu-dropdown {
   position: fixed;
   inset: auto;
-  inset-block-start: var(--mpl-bar-size);
+  inset-block-start: var(--menu-bar-size);
   inset-inline-end: 0;
   inline-size: min(100%, 20rem);
-  max-block-size: calc(100dvh - var(--mpl-bar-size));
+  max-block-size: calc(100dvh - var(--menu-bar-size));
   margin: 0;
   padding: var(--space-2xs);
   border: 1px solid var(--color-border);
@@ -215,20 +215,20 @@
 
 /* The bar isn't at the top of the viewport while something above it, such as the lab bar, is still on screen. */
 @supports (position-area: block-end) {
-  .mpl-panel,
-  .mpl-dropdown {
-    --mpl-panel-gap: calc((var(--mpl-bar-size) - var(--mpl-target)) / 2);
+  .menu-panel,
+  .menu-dropdown {
+    --menu-panel-gap: calc((var(--menu-bar-size) - var(--menu-target)) / 2);
 
-    position-anchor: --mpl-open;
+    position-anchor: --menu-open;
     position-area: block-end span-inline-start;
     inset: auto;
-    max-block-size: calc(100% - var(--mpl-panel-gap));
-    margin-block-start: var(--mpl-panel-gap);
+    max-block-size: calc(100% - var(--menu-panel-gap));
+    margin-block-start: var(--menu-panel-gap);
   }
 
   /* Sized by its content, so a dropdown near the edge overflows and flips instead of being squeezed. */
-  .mpl-dropdown {
-    position-anchor: var(--mpl-anchor);
+  .menu-dropdown {
+    position-anchor: var(--menu-anchor);
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-inline;
     inline-size: max-content;
@@ -237,102 +237,102 @@
   }
 }
 
-:is(.mpl-panel, .mpl-dropdown):popover-open {
+:is(.menu-panel, .menu-dropdown):popover-open {
   opacity: 1;
   translate: 0;
 }
 
 @starting-style {
-  :is(.mpl-panel, .mpl-dropdown):popover-open {
+  :is(.menu-panel, .menu-dropdown):popover-open {
     opacity: 0;
     translate: 0 -0.5rem;
   }
 }
 
-.mpl-panel__list,
-.mpl-submenu {
+.menu-panel__list,
+.menu-submenu {
   padding: 0;
   list-style: none;
 }
 
-.mpl-link {
+.menu-link {
   display: flex;
   align-items: center;
-  min-block-size: var(--mpl-target);
+  min-block-size: var(--menu-target);
   padding: var(--space-3xs) var(--space-s);
 }
 
-.mpl-link--overview,
-.mpl-panel__group[open] > .mpl-panel__trigger {
+.menu-link--overview,
+.menu-panel__group[open] > .menu-panel__trigger {
   font-weight: 600;
 }
 
-.mpl-panel__trigger {
+.menu-panel__trigger {
   justify-content: space-between;
   cursor: pointer;
   list-style: none;
 }
 
-.mpl-panel__trigger::-webkit-details-marker {
+.menu-panel__trigger::-webkit-details-marker {
   display: none;
 }
 
-.mpl-panel__group > .mpl-submenu {
+.menu-panel__group > .menu-submenu {
   margin-inline-start: var(--space-s);
   margin-block-end: var(--space-2xs);
   border-inline-start: 2px solid var(--color-border);
 }
 
-.mpl-bar__brand,
-.mpl-bar__link,
-.mpl-link,
-.mpl-dock__slot {
+.menu-bar__brand,
+.menu-bar__link,
+.menu-link,
+.menu-dock__slot {
   border-radius: var(--space-2xs);
   color: inherit;
   text-decoration: none;
 }
 
-:is(.mpl-bar__link, .mpl-link, .mpl-dock__slot)[aria-current] {
-  background: var(--mpl-active);
+:is(.menu-bar__link, .menu-link, .menu-dock__slot)[aria-current] {
+  background: var(--menu-active);
   font-weight: 600;
 }
 
-:is(.mpl-bar, .mpl-dock) :focus-visible {
+:is(.menu-bar, .menu-dock) :focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 /* The strip clips anything outside it, and the panel scrolls: draw the outline inside. */
-:is(.mpl-bar__link, .mpl-link):focus-visible {
+:is(.menu-bar__link, .menu-link):focus-visible {
   outline-offset: -3px;
 }
 
 @media (hover: hover) {
-  :is(.mpl-bar__link, .mpl-link, .mpl-bar__open):hover {
-    background: var(--mpl-active);
+  :is(.menu-bar__link, .menu-link, .menu-bar__open):hover {
+    background: var(--menu-active);
   }
 }
 
-.mpl-dock {
+.menu-dock {
   display: none;
 }
 
 /* The mode switch. 36em is the only layout width here, and it must track the viewport because the dock does. */
 @media (width < 36em) {
-  .mpl-bar__strip {
+  .menu-bar__strip {
     display: none;
   }
 
-  .mpl-bar__open {
+  .menu-bar__open {
     visibility: visible;
     animation: none;
   }
 
-  .mpl-bar__label--wide {
+  .menu-bar__label--wide {
     display: none;
   }
 
-  .mpl-bar__label--narrow {
+  .menu-bar__label--narrow {
     display: inline;
   }
 }
@@ -340,28 +340,28 @@
 /* Thumb dock: narrow and touch-first. */
 @media (width < 36em) and (pointer: coarse) {
   :root {
-    --mpl-dock-size: calc(4.75rem + env(safe-area-inset-bottom));
+    --menu-dock-size: calc(4.75rem + env(safe-area-inset-bottom));
 
     scroll-padding-block-start: 0;
   }
 
-  body:has(.mpl-dock) {
-    padding-block-end: var(--mpl-dock-size);
+  body:has(.menu-dock) {
+    padding-block-end: var(--menu-dock-size);
   }
 
   /* One persistent bar is enough. */
-  .mpl-bar {
+  .menu-bar {
     position: static;
   }
 
-  .mpl-dock {
+  .menu-dock {
     display: flex;
     gap: 0.5rem;
     position: fixed;
     inset-block-end: 0;
     inset-inline: 0;
     z-index: 11;
-    block-size: var(--mpl-dock-size);
+    block-size: var(--menu-dock-size);
     padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
     border-block-start: 1px solid var(--color-border);
     color: var(--color-text);
@@ -369,7 +369,7 @@
   }
 
   /* Slots share space by weight, but none shrinks below its longest word. */
-  .mpl-dock__slot {
+  .menu-dock__slot {
     display: flex;
     flex: 1 1 0;
     align-items: center;
@@ -385,23 +385,23 @@
     text-align: center;
   }
 
-  .mpl-dock__toggle {
+  .menu-dock__toggle {
     position: relative;
     flex-grow: 1.5;
     border: 0;
-    color: var(--mpl-on-accent);
+    color: var(--menu-on-accent);
     background: var(--color-accent);
     font-size: 1.125rem;
     cursor: pointer;
   }
 
   /* The panel rises from the dock, whichever button opened it. */
-  .mpl-panel {
+  .menu-panel {
     position-area: none;
-    inset-block: auto var(--mpl-dock-size);
+    inset-block: auto var(--menu-dock-size);
     inset-inline: 0;
     inline-size: 100%;
-    max-block-size: calc(100dvh - var(--mpl-dock-size) - 3rem);
+    max-block-size: calc(100dvh - var(--menu-dock-size) - 3rem);
     margin: 0;
     border-width: 1px 0 0;
     border-start-start-radius: 1.25rem;
@@ -410,46 +410,46 @@
     transition-duration: 0.3s;
   }
 
-  .mpl-link {
+  .menu-link {
     min-block-size: 3.25rem;
   }
 
   /* Leaves the dock uncovered, so its Close button stays bright. */
-  .mpl-panel::backdrop {
-    inset-block-end: var(--mpl-dock-size);
+  .menu-panel::backdrop {
+    inset-block-end: var(--menu-dock-size);
     background: rgb(0 0 0 / 0.5);
   }
 
   @starting-style {
-    .mpl-panel:popover-open {
+    .menu-panel:popover-open {
       opacity: 0;
       translate: 0 100%;
     }
   }
 
   /* Menu becomes Close in place, so the thumb never moves. */
-  .mpl-dock__label--close,
-  :root:has(.mpl-panel:popover-open) .mpl-dock__label--menu {
+  .menu-dock__label--close,
+  :root:has(.menu-panel:popover-open) .menu-dock__label--menu {
     display: none;
   }
 
-  :root:has(.mpl-panel:popover-open) .mpl-dock__label--close {
+  :root:has(.menu-panel:popover-open) .menu-dock__label--close {
     display: inline;
   }
 
   /* Teaching cue: pressing the top button lights the bottom one, then fades. */
-  .mpl-dock__toggle::after {
+  .menu-dock__toggle::after {
     content: '';
     position: absolute;
     inset: -5px;
-    border: 4px solid var(--mpl-cue);
+    border: 4px solid var(--menu-cue);
     border-radius: inherit;
     opacity: 0;
     pointer-events: none;
     transition: opacity 1.4s 0.5s ease-in;
   }
 
-  :root:has(.mpl-bar__open:active) .mpl-dock__toggle::after {
+  :root:has(.menu-bar__open:active) .menu-dock__toggle::after {
     opacity: 1;
     transition: none;
   }
@@ -460,13 +460,13 @@
  * the menu visible even then.
  */
 @media (prefers-reduced-motion: reduce) {
-  .mpl-bar__open {
+  .menu-bar__open {
     visibility: visible !important;
   }
 
-  .mpl-panel,
-  .mpl-dropdown,
-  .mpl-dock__toggle::after {
+  .menu-panel,
+  .menu-dropdown,
+  .menu-dock__toggle::after {
     transition: none !important;
   }
 }

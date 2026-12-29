@@ -21,33 +21,33 @@ const groupCurrent = (group: MenuGroup) =>
     : undefined;
 ---
 
-<header class="mpl-bar">
-  <nav class="mpl-bar__inner" aria-label="Main">
-    <a class="mpl-bar__brand" href={brand.href}>
+<header class="menu-bar">
+  <nav class="menu-bar__inner" aria-label="Main">
+    <a class="menu-bar__brand" href={brand.href}>
       {brand.label}
     </a>
     {/* Explicit list roles: Safari drops list semantics when list-style is none. */}
-    <ul class="mpl-bar__strip" role="list">
+    <ul class="menu-bar__strip" role="list">
       {items.map((item) => (
-        <li class="mpl-bar__item" style={`--mpl-anchor: --mpl-${item.slug}`}>
+        <li class="menu-bar__item" style={`--menu-anchor: --menu-${item.slug}`}>
           {item.type === "group" && (
             <>
               <button
-                class="mpl-bar__link mpl-bar__trigger"
+                class="menu-bar__link menu-bar__trigger"
                 type="button"
-                popovertarget={`mpl-group-${item.slug}`}
+                popovertarget={`menu-group-${item.slug}`}
                 aria-current={groupCurrent(item)}
               >
                 {item.label}
               </button>
-              <div class="mpl-dropdown" id={`mpl-group-${item.slug}`} popover>
+              <div class="menu-dropdown" id={`menu-group-${item.slug}`} popover>
                 <SubmenuLinks group={item} currentHref={currentHref} />
               </div>
             </>
           )}
           {item.type !== "group" && (
             <a
-              class="mpl-bar__link"
+              class="menu-bar__link"
               href={item.href}
               aria-current={ariaCurrent(item.href)}
             >
@@ -59,22 +59,22 @@ const groupCurrent = (group: MenuGroup) =>
     </ul>
     {/* The empty ontouchstart lets older iOS Safari apply :active, which triggers the dock's ring. */}
     <button
-      class="mpl-bar__open"
+      class="menu-bar__open"
       type="button"
-      popovertarget="mpl-panel"
+      popovertarget="menu-panel"
       ontouchstart=""
     >
-      <span class="mpl-bar__label--wide">More</span>
-      <span class="mpl-bar__label--narrow">Menu</span>
+      <span class="menu-bar__label--wide">More</span>
+      <span class="menu-bar__label--narrow">Menu</span>
     </button>
-    <div class="mpl-panel" id="mpl-panel" popover>
-      <ul class="mpl-panel__list" role="list">
+    <div class="menu-panel" id="menu-panel" popover>
+      <ul class="menu-panel__list" role="list">
         {items.map((item) => (
           <li>
             {item.type === "group" && (
-              <details class="mpl-panel__group" name="mpl-panel">
+              <details class="menu-panel__group" name="menu-panel">
                 <summary
-                  class="mpl-link mpl-panel__trigger"
+                  class="menu-link menu-panel__trigger"
                   aria-current={groupCurrent(item)}
                 >
                   {item.label}
@@ -85,7 +85,7 @@ const groupCurrent = (group: MenuGroup) =>
 
             {item.type !== "group" && (
               <a
-                class="mpl-link"
+                class="menu-link"
                 href={item.href}
                 aria-current={ariaCurrent(item.href)}
               >
