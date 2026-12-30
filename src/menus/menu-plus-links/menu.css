@@ -51,44 +51,7 @@
   line-height: 1.15;
 }
 
-/*
- * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
- * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
- */
-.menu-bar__strip {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  min-inline-size: 0;
-  block-size: var(--menu-target);
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-  scroll-timeline: --menu-strip block;
-}
-
-/* Holds the first row open, so even the first link can wrap out of sight instead of being cut in half. */
-.menu-bar__strip::before {
-  content: '';
-  inline-size: 0;
-  block-size: var(--menu-target);
-}
-
-.menu-bar__link {
-  display: flex;
-  align-items: center;
-  block-size: var(--menu-target);
-  padding-inline: var(--space-xs-s);
-  white-space: nowrap;
-}
-
-.menu-bar__trigger {
-  border: 0;
-  background: none;
-  cursor: pointer;
-  anchor-name: var(--menu-anchor);
-}
-
+/* Chevron shared by the triggers in the strip and the panel. */
 :is(.menu-bar__trigger, .menu-panel__trigger)::after {
   content: '';
   flex: none;
@@ -116,77 +79,10 @@
   rotate: 135deg;
 }
 
-.menu-bar__trigger:has(+ :popover-open) {
-  background: var(--menu-active);
-}
-
-.menu-bar__open {
-  display: flex;
-  flex: none;
-  align-items: center;
-  min-block-size: var(--menu-target);
-  margin-inline-start: auto;
-  padding-inline: var(--space-xs-s);
-  border: 1px solid var(--color-border);
-  border-radius: var(--space-2xs);
-  color: inherit;
-  background: none;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  anchor-name: --menu-open;
-}
-
-.menu-bar__label--narrow {
-  display: none;
-}
-
 /*
- * A scroll timeline is only active when something overflows, which makes it an overflow detector: clipped links leave
- * the tab order and "More" appears. Without support, "More" always shows and focusing a clipped link reveals it.
- *
- * Longhands on purpose: the production minifier folds animation-timeline into the animation shorthand, which browsers
- * reject, so the detector would work in dev and fail in the build.
- */
-@supports (animation-timeline: view()) and (timeline-scope: --a) {
-  .menu-bar__item {
-    animation-name: menu-hide-clipped;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: view(block);
-  }
-
-  .menu-bar__open {
-    visibility: hidden;
-    animation-name: menu-show-more;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: --menu-strip;
-  }
-}
-
-@keyframes menu-hide-clipped {
-  0%,
-  25% {
-    visibility: hidden;
-  }
-
-  26%,
-  100% {
-    visibility: visible;
-  }
-}
-
-@keyframes menu-show-more {
-  from,
-  to {
-    visibility: visible;
-  }
-}
-
-/*
- * The panel is one native popover, opened by the top or the bottom button. Dropdowns are popovers too, because the top
- * layer is the only way out of the clipped strip.
+ * Surface shared by the panel and the dropdowns; their own files position them. The panel is one native popover, opened
+ * by the top or the bottom button. Dropdowns are popovers too, because the top layer is the only way out of the clipped
+ * strip.
  */
 .menu-panel,
 .menu-dropdown {
@@ -218,21 +114,9 @@
   .menu-dropdown {
     --menu-panel-gap: calc((var(--menu-bar-size) - var(--menu-target)) / 2);
 
-    position-anchor: --menu-open;
-    position-area: block-end span-inline-start;
     inset: auto;
     max-block-size: calc(100% - var(--menu-panel-gap));
     margin-block-start: var(--menu-panel-gap);
-  }
-
-  /* Sized by its content, so a dropdown near the edge overflows and flips instead of being squeezed. */
-  .menu-dropdown {
-    position-anchor: var(--menu-anchor);
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-inline;
-    inline-size: max-content;
-    min-inline-size: 12rem;
-    max-inline-size: 20rem;
   }
 }
 
@@ -248,7 +132,6 @@
   }
 }
 
-.menu-panel__list,
 .menu-submenu {
   padding: 0;
   list-style: none;
@@ -261,25 +144,8 @@
   padding: var(--space-3xs) var(--space-s);
 }
 
-.menu-link--overview,
-.menu-panel__group[open] > .menu-panel__trigger {
+.menu-link--overview {
   font-weight: 600;
-}
-
-.menu-panel__trigger {
-  justify-content: space-between;
-  cursor: pointer;
-  list-style: none;
-}
-
-.menu-panel__trigger::-webkit-details-marker {
-  display: none;
-}
-
-.menu-panel__group > .menu-submenu {
-  margin-inline-start: var(--space-s);
-  margin-block-end: var(--space-2xs);
-  border-inline-start: 2px solid var(--color-border);
 }
 
 .menu-bar__brand,
@@ -316,27 +182,10 @@
   display: none;
 }
 
-/* The mode switch. 36em is the only layout width here, and it must track the viewport because the dock does. */
-@media (width < 36em) {
-  .menu-bar__strip {
-    display: none;
-  }
-
-  .menu-bar__open {
-    visibility: visible;
-    animation: none;
-  }
-
-  .menu-bar__label--wide {
-    display: none;
-  }
-
-  .menu-bar__label--narrow {
-    display: inline;
-  }
-}
-
-/* Thumb dock: narrow and touch-first. */
+/*
+ * Thumb dock: narrow and touch-first. 36em is the only layout width in this menu, and it must track the viewport because
+ * the dock does. MenuStrip.css and PopoverWithButton.css switch modes at the same width.
+ */
 @media (width < 36em) and (pointer: coarse) {
   :root {
     --menu-dock-size: calc(4.75rem + env(safe-area-inset-bottom));
@@ -393,36 +242,8 @@
     cursor: pointer;
   }
 
-  /* The panel rises from the dock, whichever button opened it. */
-  .menu-panel {
-    position-area: none;
-    inset-block: auto var(--menu-dock-size);
-    inset-inline: 0;
-    inline-size: 100%;
-    max-block-size: calc(100dvh - var(--menu-dock-size) - 3rem);
-    margin: 0;
-    border-width: 1px 0 0;
-    border-start-start-radius: 1.25rem;
-    border-start-end-radius: 1.25rem;
-    translate: 0 100%;
-    transition-duration: 0.3s;
-  }
-
   .menu-link {
     min-block-size: 3.25rem;
-  }
-
-  /* Leaves the dock uncovered, so its Close button stays bright. */
-  .menu-panel::backdrop {
-    inset-block-end: var(--menu-dock-size);
-    background: rgb(0 0 0 / 0.5);
-  }
-
-  @starting-style {
-    .menu-panel:popover-open {
-      opacity: 0;
-      translate: 0 100%;
-    }
   }
 
   /* Menu becomes Close in place, so the thumb never moves. */
@@ -436,15 +257,7 @@
   }
 }
 
-/*
- * Many sites reset animations with !important here, which would switch off the overflow detector. Keep the way into
- * the menu visible even then.
- */
 @media (prefers-reduced-motion: reduce) {
-  .menu-bar__open {
-    visibility: visible !important;
-  }
-
   .menu-panel,
   .menu-dropdown {
     transition: none !important;

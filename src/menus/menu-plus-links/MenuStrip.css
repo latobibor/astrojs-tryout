@@ -1,0 +1,89 @@
+/*
+ * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
+ * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
+ */
+.menu-bar__strip {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  block-size: var(--menu-target);
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  scroll-timeline: --menu-strip block;
+}
+
+/* Holds the first row open, so even the first link can wrap out of sight instead of being cut in half. */
+.menu-bar__strip::before {
+  content: '';
+  inline-size: 0;
+  block-size: var(--menu-target);
+}
+
+.menu-bar__link {
+  display: flex;
+  align-items: center;
+  block-size: var(--menu-target);
+  padding-inline: var(--space-xs-s);
+  white-space: nowrap;
+}
+
+.menu-bar__trigger {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  anchor-name: var(--menu-anchor);
+}
+
+.menu-bar__trigger:has(+ :popover-open) {
+  background: var(--menu-active);
+}
+
+/*
+ * Overflow detector, part 1: clipped links leave the tab order. Part 2 is in PopoverWithButton.css, where the strip's
+ * scroll timeline shows "More". Without support, focusing a clipped link reveals it.
+ *
+ * Longhands on purpose: the production minifier folds animation-timeline into the animation shorthand, which browsers
+ * reject, so the detector would work in dev and fail in the build.
+ */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  .menu-bar__item {
+    animation-name: menu-hide-clipped;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view(block);
+  }
+}
+
+@keyframes menu-hide-clipped {
+  0%,
+  25% {
+    visibility: hidden;
+  }
+
+  26%,
+  100% {
+    visibility: visible;
+  }
+}
+
+/* Overrides the shared popover surface in menu.css, which has to load first. */
+@supports (position-area: block-end) {
+  /* Sized by its content, so a dropdown near the edge overflows and flips instead of being squeezed. */
+  .menu-dropdown {
+    position-anchor: var(--menu-anchor);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+    inline-size: max-content;
+    min-inline-size: 12rem;
+    max-inline-size: 20rem;
+  }
+}
+
+/* Same width as the thumb dock in menu.css. */
+@media (width < 36em) {
+  .menu-bar__strip {
+    display: none;
+  }
+}
