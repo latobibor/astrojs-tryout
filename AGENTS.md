@@ -10,7 +10,7 @@ UX research on an Astro bed. Each lab compares several working solutions to one 
 
 `src/menus/` is the only lab so far, and the model for new ones:
 
-- `<alternative>/`: `Menu.astro`, `menu.css` and `review.md`. Each alternative has its own BEM block prefix (e.g. `pp-nav`).
+- `<alternative>/`: `Menu.astro`, any components it is split into, and `review.md`. Styles follow [Styling](#styling), as in `menu-plus-links`. The other alternatives predate that guide and still use `menu.css` with BEM names: don't copy that, and don't convert them unless asked.
 - `shared/`: sample data and `alternatives.ts`, the registry that drives the lab's navigation and index page.
 - `lab/`: the frame around the experiments.
 - `src/pages/menus/<alternative>/`: `index.astro` shows the review, `[size].astro` shows the menu at each item count.
@@ -27,8 +27,7 @@ To add an alternative, create both folders and register it in `alternatives.ts`.
 
 Build alternatives so that they can be extracted later:
 
-- Prefer HTML and CSS over JavaScript. Where a script is needed, keep it small and record it in the `js` field of `alternatives.ts`.
-- Put newer CSS features behind `@supports`, with a usable fallback.
+- Where a script is needed, keep it small and record it in the `js` field of `alternatives.ts`.
 - Support touch, mouse and keyboard. Open on click or tap, never on hover alone.
 - Size touch targets with `--target-size`.
 - Site navigation uses the disclosure pattern, not `role="menu"`.
@@ -56,8 +55,8 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 ## Styling
 
-Plain CSS only: no CSS-in-JS, utility frameworks or preprocessors.
-Target current browsers; add no legacy fallbacks.
+Target current browsers; add no legacy fallbacks. Put a feature that some current
+browsers still lack behind `@supports`, with a usable fallback.
 
 ### Where styles go
 Start local. Write styles in the `<style>` of the `.astro` file that owns the
@@ -72,9 +71,32 @@ once, in the base layout. It starts with `@layer reset, tokens, base, layout;`
 
 Import third-party CSS into a layer listed before `base`.
 
+### SCSS
+SCSS is welcome where it makes the code clearer: `<style lang="scss">`.
+- Use a mixin to group the declarations or the condition behind one intention,
+  and name it after that intention, so the code describes itself:
+
+```scss
+@mixin when-thumb-dock-is-shown {
+  @media (width < 36em) and (pointer: coarse) {
+    @content;
+  }
+}
+
+.menu {
+  @include when-thumb-dock-is-shown {
+    position: static;
+  }
+}
+```
+
+- Keep a mixin in the component that uses it. When several components need it,
+  move it to a partial that outputs no CSS of its own, and load it with `@use`.
+
 ### When to move a style up
 Move it only when it is reused for the same reason, not because it looks alike.
 - Same value → token
+- Same intention in several components → mixin in a shared partial
 - Same default for an HTML element → `base`
 - Same simple arrangement, different content → `layout` class
 - Same markup and style → Astro component, not a global class
@@ -122,7 +144,8 @@ props.
 
 ### Selectors
 - Use a single class, plus an attribute or pseudo-class if needed.
-- No styling by ID, no `!important`, no selectors that depend on wrapper depth.
+- No styling by ID, no selectors that depend on wrapper depth.
+- Use `!important` only for reduced-motion resets.
 - Style bare elements only in `base` or for Markdown/CMS content. For that
   content, use `.wrapper :global(h2)` in the component that renders it.
 
@@ -141,6 +164,9 @@ A component's border is the limit of its responsibility.
   `position` offsets, `z-index`.
 - A component fills the space it is given and adapts with container queries.
   Exception: things with a natural size, such as icons, avatars and buttons.
+- Exception: components attached to the viewport or the top layer (sticky bars,
+  docks, popovers) own their `position`, offsets and `z-index`, and may use
+  viewport media queries.
 - Space siblings with `gap` on the parent, not margins on the children. For
   uneven spacing, nest layouts.
 - To place a child component, wrap it in an element the parent owns and style
@@ -148,7 +174,7 @@ A component's border is the limit of its responsibility.
 
 ### Performance
 - Set inherited properties (font, color, line-height) once, high in the tree.
-- Prefer container queries and `:has()` to JavaScript for styling.
+- Prefer HTML and CSS, including container queries and `:has()`, to JavaScript.
 - Animate only `transform` and `opacity` where possible.
 - Give images and video `width` and `height`, or an `aspect-ratio`.
 
@@ -172,9 +198,7 @@ const { variant } = Astro.props;
 
 ### Before finishing
 - Every new class has a rule, and every rule matches markup.
-- No raw color, spacing or font size where a token exists.
-- No component class uses a reserved layout name.
-- No new global class unless it is on the reserved list.
+- No raw color, spacing, font size, radius or duration where a token exists.
 
 ## Documentation
 

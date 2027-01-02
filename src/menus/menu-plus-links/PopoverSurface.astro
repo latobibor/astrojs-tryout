@@ -38,10 +38,10 @@ const { id, variant, anchor } = Astro.props;
     opacity: 0;
     translate: 0 -0.5rem;
     transition:
-      opacity 0.2s,
-      translate 0.2s,
-      display 0.2s allow-discrete,
-      overlay 0.2s allow-discrete;
+      opacity var(--duration-fast),
+      translate var(--duration-fast),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
   }
 
   /* The bar isn't at the top of the viewport while something above it, such as the lab bar, is still on screen. */
@@ -80,13 +80,12 @@ const { id, variant, anchor } = Astro.props;
       max-block-size: calc(100dvh - var(--dock-size) - 3rem);
       margin: 0;
       border-width: 1px 0 0;
-      border-start-start-radius: 1.25rem;
-      border-start-end-radius: 1.25rem;
+      border-start-start-radius: var(--radius-l);
+      border-start-end-radius: var(--radius-l);
 
       /* TODO: move this into a separate animation file like MenuPopover.anim.css */
       translate: 0 100%;
-      /* TODO: let's Utopia the durations as well, so we'll have --very-fast, --fast, --normal, --slow, --very-slow speeds  */
-      transition-duration: 0.3s;
+      transition-duration: var(--duration-base);
     }
 
     /* Leaves the dock uncovered, so its Close button stays bright. */
