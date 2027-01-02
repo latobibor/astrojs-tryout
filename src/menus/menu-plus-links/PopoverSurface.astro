@@ -19,7 +19,9 @@ const { id, variant, anchor } = Astro.props;
   <slot />
 </div>
 
-<style>
+<style lang="scss">
+  @use "./modes" as *;
+
   /* Dropdowns are popovers too, because the top layer is the only way out of the clipped strip. */
   .popover-surface {
     position: fixed;
@@ -69,8 +71,8 @@ const { id, variant, anchor } = Astro.props;
     }
   }
 
-  /* The panel rises from the thumb dock, whichever button opened it. Same condition as in Dock.astro. */
-  @media (width < 36em) and (pointer: coarse) {
+  /* The panel rises from the thumb dock, whichever button opened it. */
+  @include when-thumb-dock-is-shown {
     .popover-surface[data-variant="panel"] {
       position-area: none;
       inset-block: auto var(--dock-size);
@@ -108,7 +110,7 @@ const { id, variant, anchor } = Astro.props;
     }
   }
 
-  @media (width < 36em) and (pointer: coarse) {
+  @include when-thumb-dock-is-shown {
     @starting-style {
       .popover-surface[data-variant="panel"]:popover-open {
         translate: 0 100%;

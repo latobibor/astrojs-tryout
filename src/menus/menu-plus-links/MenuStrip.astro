@@ -60,7 +60,9 @@ const groupCurrent = (group: MenuGroup) =>
   ))}
 </ul>
 
-<style>
+<style lang="scss">
+  @use "./modes" as *;
+
   /*
    * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
    * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
@@ -149,8 +151,7 @@ const groupCurrent = (group: MenuGroup) =>
     }
   }
 
-  /* Same width as the thumb dock in Dock.astro. */
-  @media (width < 36em) {
+  @include when-links-are-hidden {
     .menu-strip {
       display: none;
     }

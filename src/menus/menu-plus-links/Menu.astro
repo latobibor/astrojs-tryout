@@ -29,7 +29,9 @@ const { brand, items, currentHref } = Astro.props;
   </nav>
 </header>
 
-<style>
+<style lang="scss">
+  @use "./modes" as *;
+
   /* Shared by every component in this folder, including Dock.astro, which needs Menu.astro on the page anyway. */
   :root {
     --menu-active: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
@@ -96,8 +98,7 @@ const { brand, items, currentHref } = Astro.props;
     min-inline-size: 0;
   }
 
-  /* Same condition as the thumb dock in Dock.astro. */
-  @media (width < 36em) and (pointer: coarse) {
+  @include when-thumb-dock-is-shown {
     :root {
       --menu-row-size: 3.25rem;
 

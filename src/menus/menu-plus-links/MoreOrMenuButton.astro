@@ -4,7 +4,9 @@
   <span class="narrow">Menu</span>
 </button>
 
-<style>
+<style lang="scss">
+  @use "./modes" as *;
+
   .more-or-menu-button {
     display: flex;
     align-items: center;
@@ -57,10 +59,7 @@
     display: none;
   }
 
-  /* Same width as the thumb dock in Dock.astro. */
-  /* TODO: probably this is going to be a good fit for using SCSS just to name these with a meaningful name
-     E.g. control-menu-or-more-visibility */
-  @media (width < 36em) {
+  @include when-links-are-hidden {
     .more-or-menu-button {
       visibility: visible;
       animation: none;

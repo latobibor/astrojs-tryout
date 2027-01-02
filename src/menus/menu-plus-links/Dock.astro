@@ -26,16 +26,14 @@ const ariaCurrent = (href: string) =>
   </a>
 </nav>
 
-<style>
+<style lang="scss">
+  @use "./modes" as *;
+
   .dock {
     display: none;
   }
 
-  /*
-   * Thumb dock: narrow and touch-first. 36em is the only layout width in this menu, and it must track the viewport because
-   * the dock does. The other files switch modes at the same width.
-   */
-  @media (width < 36em) and (pointer: coarse) {
+  @include when-thumb-dock-is-shown {
     :root {
       --dock-slot-size: 3.75rem;
       --dock-size: calc(var(--dock-slot-size) + 2 * var(--space-2xs) + env(safe-area-inset-bottom));
