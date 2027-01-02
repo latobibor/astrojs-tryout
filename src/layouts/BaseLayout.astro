@@ -1,17 +1,18 @@
 ---
 import '../styles/global.css';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { locales, type Locale } from '../i18n/config';
+import { defaultLocale, locales, type Locale } from '../i18n/config';
 
 type Props = {
   title: string;
-  locale: Locale;
+  /** Leave out on pages that exist in one language only. */
+  locale?: Locale;
 };
 
 const { title, locale } = Astro.props;
 ---
 
-<html lang={locale}>
+<html lang={locale ?? defaultLocale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -19,7 +20,7 @@ const { title, locale } = Astro.props;
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    {locales.map((alt) => <link rel="alternate" hreflang={alt} href={getRelativeLocaleUrl(alt)} />)}
+    {locale && locales.map((alt) => <link rel="alternate" hreflang={alt} href={getRelativeLocaleUrl(alt)} />)}
   </head>
   <body>
     <main class="center stack page">

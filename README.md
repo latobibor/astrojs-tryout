@@ -49,7 +49,7 @@ npm start
 | `src/styles/` | Fluid type and space tokens, base styles, layout primitives |
 | `llm-briefs/` | Implementation briefs for coding agents, with reference HTML and CSS |
 
-The home page is a separate sandbox for Astro features: translations, images and a Preact form.
+The home page (`/`) links to the component library and the UX lab. `/en/`, `/es/` and `/fr/` are a separate sandbox for Astro features: translations, images and a Preact form.
 
 ## License
 
