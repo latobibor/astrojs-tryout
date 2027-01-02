@@ -54,6 +54,128 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Styling
+
+Plain CSS only: no CSS-in-JS, utility frameworks or preprocessors.
+Target current browsers; add no legacy fallbacks.
+
+### Where styles go
+Start local. Write styles in the `<style>` of the `.astro` file that owns the
+markup, and do NOT wrap them in `@layer`. Unlayered styles beat global layers,
+which is how local exceptions work.
+
+Shared styles live in `src/styles/global.css`, always inside a layer. Import it
+once, in the base layout. It starts with `@layer reset, tokens, base, layout;`
+- `tokens`: custom properties on `:root`
+- `base`: bare element defaults (`body`, `h2`, `a`)
+- `layout`: a few small, generic layout classes
+
+Import third-party CSS into a layer listed before `base`.
+
+### When to move a style up
+Move it only when it is reused for the same reason, not because it looks alike.
+- Same value → token
+- Same default for an HTML element → `base`
+- Same simple arrangement, different content → `layout` class
+- Same markup and style → Astro component, not a global class
+
+Delete the local copies after moving, or they will keep overriding it.
+
+### Global layout classes
+Reserved names: `.stack`, `.cluster`, `.center`
+- These are the only global classes. Ask before adding one, then list it here.
+- Don't reuse a reserved name for a component root or part: the global styles
+  leak in. Pick another name and tell the user about the near miss.
+- Before adding a reserved name, search existing components for it. If it is
+  already used, warn the user before continuing.
+- If a clash has already happened, suggest renaming all global layout classes
+  with an `l-` prefix.
+- Use them in markup as they are. Don't redefine them in a component.
+- Set each layout variable on the class that uses it, so nesting resets it:
+
+```css
+@layer layout {
+  .stack {
+    --stack-space: var(--space-m);
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-space);
+  }
+}
+```
+
+### Layout components
+Make a layout an Astro component when it needs several elements, named slots or
+props.
+- Put `display`, `grid-template-*` and `gap` on the component's own element.
+- Scoped styles don't reach slotted content. Wrap each slot in an element the
+  component owns. If that isn't possible, use `.tile-grid > :global(*)`.
+
+### Naming
+- Root: the file name in kebab case: `PromoCard.astro` → `.promo-card`.
+- Parts: short names for the role: `.title`, `.media`. No BEM `__` or `--`.
+- Variants: data attributes, set through props: `data-variant="featured"`.
+- State: real attributes or pseudo-classes: `[aria-expanded="true"]`, `[open]`,
+  `:disabled`. Never add ARIA only for styling.
+- Prefix `@keyframes` and component custom properties with the component name.
+  Astro does not scope either.
+
+### Selectors
+- Use a single class, plus an attribute or pseudo-class if needed.
+- No styling by ID, no `!important`, no selectors that depend on wrapper depth.
+- Style bare elements only in `base` or for Markdown/CMS content. For that
+  content, use `.wrapper :global(h2)` in the component that renders it.
+
+### Components
+- Use semantic HTML first. Add a `div` only when layout needs one.
+- Rely on base styles. Override them only for a deliberate exception, using a
+  token where one exists.
+- Don't pass `class` or style a child from its parent. Give the child a prop,
+  or wrap it and style the wrapper.
+- Use custom elements only to attach behavior, not as styling hooks.
+
+### Component boundaries
+A component's border is the limit of its responsibility.
+- Inside (the component): padding, border, background, inner layout.
+- Outside (the parent): margin, width, `grid-column`/`grid-row`, `align-self`,
+  `position` offsets, `z-index`.
+- A component fills the space it is given and adapts with container queries.
+  Exception: things with a natural size, such as icons, avatars and buttons.
+- Space siblings with `gap` on the parent, not margins on the children. For
+  uneven spacing, nest layouts.
+- To place a child component, wrap it in an element the parent owns and style
+  the wrapper.
+
+### Performance
+- Set inherited properties (font, color, line-height) once, high in the tree.
+- Prefer container queries and `:has()` to JavaScript for styling.
+- Animate only `transform` and `opacity` where possible.
+- Give images and video `width` and `height`, or an `aspect-ratio`.
+
+### Example
+
+```astro
+---
+const { variant } = Astro.props;
+---
+<article class="promo-card stack" data-variant={variant}>
+  <h2 class="title"><slot name="title" /></h2>
+  <slot />
+</article>
+
+<style>
+  .promo-card { --stack-space: var(--space-s); padding: var(--space-m); }
+  .promo-card[data-variant="featured"] { border: 2px solid; }
+  .title { font-size: var(--text-xl); }
+</style>
+```
+
+### Before finishing
+- Every new class has a rule, and every rule matches markup.
+- No raw color, spacing or font size where a token exists.
+- No component class uses a reserved layout name.
+- No new global class unless it is on the reserved list.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
@@ -64,5 +186,4 @@ Consult these guides before working on related tasks:
 - [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
 - [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
