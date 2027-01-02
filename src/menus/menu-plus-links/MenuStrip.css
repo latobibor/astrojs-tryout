@@ -41,7 +41,7 @@
 }
 
 /*
- * Overflow detector, part 1: clipped links leave the tab order. Part 2 is in PopoverWithButton.css, where the strip's
+ * Overflow detector, part 1: clipped links leave the tab order. Part 2 is in MoreOrMenuButton.css, where the strip's
  * scroll timeline shows "More". Without support, focusing a clipped link reveals it.
  *
  * Longhands on purpose: the production minifier folds animation-timeline into the animation shorthand, which browsers
@@ -68,7 +68,7 @@
   }
 }
 
-/* Overrides the shared popover surface in menu.css, which has to load first. */
+/* Overrides the shared popover surface in Menu.css, which has to load first. */
 @supports (position-area: block-end) {
   /* Sized by its content, so a dropdown near the edge overflows and flips instead of being squeezed. */
   .menu-dropdown {
@@ -81,7 +81,7 @@
   }
 }
 
-/* Same width as the thumb dock in menu.css. */
+/* Same width as the thumb dock in Dock.css. */
 @media (width < 36em) {
   .menu-bar__strip {
     display: none;

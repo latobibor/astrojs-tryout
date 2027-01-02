@@ -1,8 +1,9 @@
 ---
-import "./menu.css";
+import "./Menu.css";
 import type { MenuItem, MenuLink } from "../shared/data";
 import MenuStrip from "./MenuStrip.astro";
-import PopoverWithButton from "./PopoverWithButton.astro";
+import MenuPopover from "./MenuPopover.astro";
+import MoreOrMenuButton from "./MoreOrMenuButton.astro";
 
 type Props = {
   brand: MenuLink;
@@ -19,7 +20,10 @@ const { brand, items, currentHref } = Astro.props;
     <a class="menu-bar__brand" href={brand.href}>
       {brand.label}
     </a>
+
     <MenuStrip items={items} currentHref={currentHref} />
-    <PopoverWithButton items={items} currentHref={currentHref} />
+    <MoreOrMenuButton />
+
+    <MenuPopover items={items} currentHref={currentHref} />
   </nav>
 </header>
