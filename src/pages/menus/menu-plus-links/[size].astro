@@ -1,0 +1,19 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import PageContent from '../../../menus/lab/PageContent.astro';
+import Dock from '../../../menus/menu-plus-links/Dock.astro';
+import Menu from '../../../menus/menu-plus-links/Menu.astro';
+import { brand, menuItems, promotedItems, sizePaths, type Size } from '../../../menus/shared/data';
+
+export const getStaticPaths = sizePaths;
+
+type Props = { size: Size };
+
+const { size } = Astro.props;
+---
+
+<LabLayout title={`menu-plus-links · ${size} items`} alt="menu-plus-links" size={size}>
+  <Menu brand={brand} items={menuItems(size)} />
+  <PageContent />
+  <Dock promoted={promotedItems} />
+</LabLayout>

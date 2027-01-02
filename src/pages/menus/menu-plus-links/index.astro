@@ -1,0 +1,15 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import Dock from '../../../menus/menu-plus-links/Dock.astro';
+import Menu from '../../../menus/menu-plus-links/Menu.astro';
+import { Content } from '../../../menus/menu-plus-links/review.md';
+import { brand, menuItems, promotedItems } from '../../../menus/shared/data';
+---
+
+<LabLayout title="menu-plus-links · review" alt="menu-plus-links">
+  <Menu brand={brand} items={menuItems(7)} />
+  <main class="lab-content lab-doc center stack">
+    <Content />
+  </main>
+  <Dock promoted={promotedItems} />
+</LabLayout>

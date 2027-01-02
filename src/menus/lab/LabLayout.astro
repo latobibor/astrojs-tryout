@@ -1,0 +1,74 @@
+---
+import '../../styles/global.css';
+import './lab.css';
+import { alternatives, type AlternativeId } from '../shared/alternatives';
+import { sizes, type Size } from '../shared/data';
+
+type Props = {
+  title: string;
+  alt?: AlternativeId;
+  size?: Size;
+};
+
+const { title, alt, size } = Astro.props;
+// Stay on the same item count when switching alternatives; from a review page go to the next review page.
+const altHref = (id: AlternativeId): string => (size ? `/menus/${id}/${size}/` : `/menus/${id}/`);
+const current = alternatives.find((a) => a.id === alt);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <details class="lab-bar" open>
+      <summary class="lab-bar__summary">
+        Menu lab{current && `: ${current.name} · ${size ? `${size} items` : 'review'}`}
+      </summary>
+      <nav class="lab-bar__inner" aria-label="Experiment">
+        <a class="lab-bar__link lab-bar__home" href="/menus/">Menu lab</a>
+        <ul class="lab-bar__group" aria-label="Alternative">
+          {
+            alternatives.map((a) => (
+              <li>
+                <a class="lab-bar__link" href={altHref(a.id)} aria-current={a.id === alt ? 'page' : undefined}>
+                  {a.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          alt && (
+            <ul class="lab-bar__group" aria-label="Top-level items">
+              <li>
+                <a class="lab-bar__link" href={`/menus/${alt}/`} aria-current={size ? undefined : 'page'}>
+                  Review
+                </a>
+              </li>
+              {sizes.map((s) => (
+                <li>
+                  <a class="lab-bar__link" href={`/menus/${alt}/${s}/`} aria-current={s === size ? 'page' : undefined}>
+                    {s}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </nav>
+    </details>
+    <script is:inline>
+      // Inline and synchronous so a collapsed bar is restored before first paint instead of flashing open.
+      (() => {
+        const bar = document.currentScript.previousElementSibling;
+        if (localStorage.getItem('lab-bar') === 'closed') bar.open = false;
+        bar.addEventListener('toggle', () => localStorage.setItem('lab-bar', bar.open ? 'open' : 'closed'));
+      })();
+    </script>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,104 @@
+.ss-nav {
+  --ss-fade: var(--space-s-m);
+  anchor-name: --ss-nav;
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Symmetric fade hints at more content on whichever side it is hidden, regardless of writing direction. */
+.ss-nav__strip,
+.ss-nav__chips {
+  display: flex;
+  gap: var(--space-3xs);
+  max-inline-size: var(--wrapper-max);
+  margin-inline: auto;
+  padding: var(--space-3xs) var(--ss-fade);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--ss-fade);
+  /* Kept visible: a mouse wheel cannot scroll sideways, the scrollbar is the mouse user's handle. */
+  scrollbar-width: thin;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--ss-fade),
+    #000 calc(100% - var(--ss-fade)),
+    transparent
+  );
+}
+
+.ss-nav__strip > li,
+.ss-nav__chips > li {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.ss-nav__trigger,
+.ss-nav__chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-xs);
+  border: 0;
+  color: inherit;
+  background: none;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button.ss-nav__trigger::after {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-block-end: 2px solid;
+  border-inline-end: 2px solid;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+.ss-nav__trigger:has(+ :popover-open) {
+  color: var(--color-accent);
+  box-shadow: inset 0 -3px var(--color-accent);
+}
+
+.ss-nav__trigger:has(+ :popover-open)::after {
+  rotate: -135deg;
+  translate: 0 0.15em;
+}
+
+.ss-nav__panel {
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+}
+
+/* Without anchor positioning the popover keeps its UA centring: still usable, just detached. */
+@supports (anchor-name: --a) {
+  .ss-nav__panel {
+    position-anchor: --ss-nav;
+    inset: auto;
+    inset-block-start: anchor(end);
+    inset-inline: anchor(start) anchor(end);
+    inline-size: auto;
+    margin: 0;
+  }
+}
+
+.ss-nav__chip {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.ss-nav__chip:hover {
+  border-color: currentColor;
+}
+
+.ss-nav__chip--overview {
+  font-weight: 600;
+}

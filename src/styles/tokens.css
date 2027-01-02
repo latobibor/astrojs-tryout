@@ -28,9 +28,21 @@
   --space-xl-2xl: clamp(3rem, 2.4783rem + 2.6087vw, 4.5rem);
   --space-2xl-3xl: clamp(4rem, 3.0435rem + 4.7826vw, 6.75rem);
 
+  --radius-s: var(--space-2xs);
+  --radius-m: 0.875rem;
+  --radius-l: 1.25rem;
+
+  /* Like note lengths in music: every duration is a simple fraction or multiple of one beat, so motion feels related. */
+  --duration-base: 0.3s;
+  --duration-very-fast: calc(var(--duration-base) / 3);
+  --duration-fast: calc(var(--duration-base) / 2);
+  --duration-slow: calc(var(--duration-base) * 2);
+  --duration-very-slow: calc(var(--duration-base) * 3);
+
   --measure: 60ch;
   --color-text: #1b1b1f;
   --color-bg: #fafaf7;
   --color-accent: #3b4fd8;
+  --color-on-accent: #fff;
   --color-border: #c9c9cf;
 }

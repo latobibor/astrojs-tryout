@@ -1,0 +1,23 @@
+---
+const cards = ['Riverside Quarter', 'Northgate Lofts', 'Harbour View', 'Oakfield Gardens', 'Canal Wharf', 'Meridian Tower'];
+---
+
+<main class="lab-content center stack">
+  <h1>Homes built to outlast trends</h1>
+  <p>
+    Placeholder page shared by every menu link. Scroll to check sticky or fixed menu behaviour, and compare how much
+    room each menu leaves for the content on small screens.
+  </p>
+  <div class="lab-content__grid">
+    {cards.map((card) => <article class="lab-content__card">{card}</article>)}
+  </div>
+  <p>
+    Since 1987 we have delivered over forty residential and mixed-use schemes, from canal-side conversions to
+    landmark towers. Every project starts with the neighbourhood: what it needs, what it lacks, and what should never
+    change.
+  </p>
+  <p>
+    Our in-house teams cover design, construction and long-term management, so the people who promise you a home are
+    the same people who hand you the keys.
+  </p>
+</main>

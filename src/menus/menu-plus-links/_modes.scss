@@ -1,0 +1,16 @@
+// The one layout width in this menu. It tracks the viewport, not a container, because the thumb dock does.
+$narrow: 36em;
+
+// Too narrow for the strip: a single "Menu" button replaces the links and "More".
+@mixin when-links-are-hidden {
+  @media (width < $narrow) {
+    @content;
+  }
+}
+
+// Narrow and touch-first: the dock at the bottom edge takes over.
+@mixin when-thumb-dock-is-shown {
+  @media (width < $narrow) and (pointer: coarse) {
+    @content;
+  }
+}

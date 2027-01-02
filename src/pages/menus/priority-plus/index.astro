@@ -1,0 +1,13 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import Menu from '../../../menus/priority-plus/Menu.astro';
+import { Content } from '../../../menus/priority-plus/review.md';
+import { menuItems } from '../../../menus/shared/data';
+---
+
+<LabLayout title="priority-plus · review" alt="priority-plus">
+  <Menu items={menuItems(7)} />
+  <main class="lab-content lab-doc center stack">
+    <Content />
+  </main>
+</LabLayout>

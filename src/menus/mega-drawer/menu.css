@@ -1,0 +1,203 @@
+.md-head {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: var(--space-s-m);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.md-head__toggle {
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-s);
+  border: 1px solid currentColor;
+  border-radius: var(--space-3xs);
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.md-nav__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3xs);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2xs);
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+
+.md-nav__trigger::-webkit-details-marker {
+  display: none;
+}
+
+summary.md-nav__trigger::after {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-block-end: 2px solid;
+  border-inline-end: 2px solid;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+.md-nav__group[open] > .md-nav__trigger {
+  color: var(--color-accent);
+}
+
+.md-nav__group[open] > .md-nav__trigger::after {
+  rotate: -135deg;
+  translate: 0 0.15em;
+}
+
+.md-nav__overview {
+  font-weight: 600;
+}
+
+.md-nav__link,
+.md-nav__overview {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2xs);
+  text-decoration: none;
+}
+
+.md-nav__link:hover,
+.md-nav__overview:hover {
+  text-decoration: underline;
+}
+
+/* Below the breakpoint: full-screen overlay; neither hand is favoured because nothing hangs off a side. */
+@media (width < 64em) {
+  .md-nav {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0 var(--space-s-m) var(--space-l);
+    border: 0;
+    color: inherit;
+    background: var(--color-surface);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+
+  .md-nav:popover-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .md-nav:popover-open {
+      opacity: 0;
+    }
+  }
+
+  .md-nav__bar {
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    justify-content: flex-end;
+    background: inherit;
+  }
+
+  .md-nav__list > li {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .md-nav__panel {
+    padding-inline-start: var(--space-s);
+    padding-block-end: var(--space-xs);
+  }
+
+  body:has(.md-nav:popover-open) {
+    overflow: hidden;
+  }
+}
+
+/* Above the breakpoint the popover is just an always-visible nav: author styles beat the UA's display: none. */
+@media (width >= 64em) {
+  .md-head__toggle,
+  .md-nav__bar {
+    display: none;
+  }
+
+  .md-head {
+    display: block;
+  }
+
+  .md-nav {
+    display: block;
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: inherit;
+    background: none;
+  }
+
+  .md-nav__list {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2xs);
+    max-inline-size: var(--wrapper-max);
+    margin-inline: auto;
+  }
+
+  .md-nav__trigger {
+    white-space: nowrap;
+  }
+
+  .md-nav__group[open] > .md-nav__trigger {
+    box-shadow: inset 0 -3px var(--color-accent);
+  }
+
+  /* Every Layout Sidebar inside the mega panel: section title beside a link grid, stacking when cramped. */
+  .md-nav__panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s-m);
+    padding: var(--space-m) var(--space-s-m);
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+  }
+
+  .md-nav__overview {
+    flex-basis: 14rem;
+    flex-grow: 1;
+    align-items: flex-start;
+    font-size: var(--step-2);
+  }
+
+  .md-nav__links {
+    flex-basis: 0;
+    flex-grow: 999;
+    min-inline-size: 60%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+    align-content: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-nav {
+    transition: none;
+  }
+}

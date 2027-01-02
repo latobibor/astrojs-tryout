@@ -1,0 +1,113 @@
+---
+import type { MenuItem, MenuLink } from "../shared/data";
+import MenuStrip from "./MenuStrip.astro";
+import MenuPopover from "./MenuPopover.astro";
+import MoreOrMenuButton from "./MoreOrMenuButton.astro";
+
+type Props = {
+  brand: MenuLink;
+  /** Most important first: the last links move into "More" first. */
+  items: MenuItem[];
+  currentHref?: string;
+};
+
+const { brand, items, currentHref } = Astro.props;
+---
+
+<header class="menu">
+  <nav class="inner" aria-label="Main">
+    <a class="brand" href={brand.href}>
+      {brand.label}
+    </a>
+
+    <div class="links">
+      <MenuStrip items={items} currentHref={currentHref} />
+    </div>
+    <MoreOrMenuButton />
+
+    <MenuPopover items={items} currentHref={currentHref} />
+  </nav>
+</header>
+
+<style lang="scss">
+  @use "./modes" as *;
+
+  /* Shared by every component in this folder, including Dock.astro, which needs Menu.astro on the page anyway. */
+  :root {
+    --menu-active: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+
+    /* Touch sizes follow fingers and text size, never screen width. */
+    --menu-target: var(--target-size);
+    --menu-row-size: var(--menu-target);
+    --menu-bar-size: calc(var(--menu-target) + var(--space-s));
+
+    scroll-padding-block-start: var(--menu-bar-size);
+  }
+
+  /* Any touch input at all, including touchscreen laptops. */
+  @media (any-pointer: coarse) {
+    :root {
+      --menu-target: max(var(--target-size), 3rem);
+    }
+  }
+
+  /* Phone held sideways: keep the targets, drop the padding around them. */
+  @media (pointer: coarse) and (height < 30em) {
+    :root {
+      --menu-bar-size: var(--menu-target);
+    }
+  }
+
+  .menu {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    border-block-end: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+
+  .inner {
+    --menu-gutter: max(var(--space-s-m), (100% - var(--wrapper-max)) / 2);
+
+    /* Lets MoreOrMenuButton.astro see the scroll timeline of its sibling, MenuStrip.astro. */
+    timeline-scope: --menu-strip;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs-s);
+    block-size: var(--menu-bar-size);
+    padding-inline: max(var(--menu-gutter), env(safe-area-inset-left)) max(var(--menu-gutter), env(safe-area-inset-right));
+  }
+
+  .brand {
+    min-inline-size: min-content;
+    border-radius: var(--radius-s);
+    color: inherit;
+    font-weight: 700;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  .brand:focus-visible {
+    outline-width: 3px;
+  }
+
+  /* Takes the free space even while the strip inside is hidden, which keeps the button at the end. */
+  .links {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  @include when-thumb-dock-is-shown {
+    :root {
+      --menu-row-size: 3.25rem;
+
+      scroll-padding-block-start: 0;
+    }
+
+    /* One persistent bar is enough. */
+    .menu {
+      position: static;
+    }
+  }
+</style>

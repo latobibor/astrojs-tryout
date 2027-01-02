@@ -1,0 +1,13 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import Menu from '../../../menus/mega-drawer/Menu.astro';
+import { Content } from '../../../menus/mega-drawer/review.md';
+import { menuItems } from '../../../menus/shared/data';
+---
+
+<LabLayout title="mega-drawer · review" alt="mega-drawer">
+  <Menu items={menuItems(7)} />
+  <main class="lab-content lab-doc center stack">
+    <Content />
+  </main>
+</LabLayout>

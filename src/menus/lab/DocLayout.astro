@@ -1,0 +1,13 @@
+---
+import LabLayout from './LabLayout.astro';
+
+type Props = { frontmatter: { title: string } };
+
+const { frontmatter } = Astro.props;
+---
+
+<LabLayout title={frontmatter.title}>
+  <main class="lab-content lab-doc center stack">
+    <slot />
+  </main>
+</LabLayout>

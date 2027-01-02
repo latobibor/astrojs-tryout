@@ -1,0 +1,17 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import PageContent from '../../../menus/lab/PageContent.astro';
+import Menu from '../../../menus/bottom-sheet/Menu.astro';
+import { menuItems, sizePaths, type Size } from '../../../menus/shared/data';
+
+export const getStaticPaths = sizePaths;
+
+type Props = { size: Size };
+
+const { size } = Astro.props;
+---
+
+<LabLayout title={`bottom-sheet · ${size} items`} alt="bottom-sheet" size={size}>
+  <Menu items={menuItems(size)} />
+  <PageContent />
+</LabLayout>

@@ -1,0 +1,56 @@
+---
+import './menu.css';
+import type { MenuItem } from '../shared/data';
+
+type Props = { items: MenuItem[] };
+
+const { items } = Astro.props;
+---
+
+<header class="hb-head">
+  <button class="hb-head__burger" popovertarget="hb-drawer" aria-label="Open menu">
+    <span class="hb-head__icon"></span>
+  </button>
+  <a class="hb-head__brand" href="?p=home">Northbank Homes</a>
+</header>
+<nav class="hb-drawer" id="hb-drawer" popover aria-label="Main">
+  <div class="hb-drawer__head">
+    <span class="hb-drawer__title">Menu</span>
+    <button class="hb-drawer__close" popovertarget="hb-drawer" popovertargetaction="hide" aria-label="Close menu">
+      ✕
+    </button>
+  </div>
+  <ul class="hb-drawer__list">
+    {
+      items.map((item) =>
+        item.type === 'group' ? (
+          <li>
+            <details class="hb-drawer__group" name="hb-drawer">
+              <summary class="hb-drawer__item">{item.label}</summary>
+              <ul class="hb-drawer__sub">
+                <li>
+                  <a class="hb-drawer__item hb-drawer__item--overview" href={item.href}>
+                    All {item.label.toLowerCase()}
+                  </a>
+                </li>
+                {item.children.map((child) => (
+                  <li>
+                    <a class="hb-drawer__item" href={child.href}>
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ) : (
+          <li>
+            <a class="hb-drawer__item" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ),
+      )
+    }
+  </ul>
+</nav>

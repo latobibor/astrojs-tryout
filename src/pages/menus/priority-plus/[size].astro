@@ -1,0 +1,17 @@
+---
+import LabLayout from '../../../menus/lab/LabLayout.astro';
+import PageContent from '../../../menus/lab/PageContent.astro';
+import Menu from '../../../menus/priority-plus/Menu.astro';
+import { menuItems, sizePaths, type Size } from '../../../menus/shared/data';
+
+export const getStaticPaths = sizePaths;
+
+type Props = { size: Size };
+
+const { size } = Astro.props;
+---
+
+<LabLayout title={`priority-plus · ${size} items`} alt="priority-plus" size={size}>
+  <Menu items={menuItems(size)} />
+  <PageContent />
+</LabLayout>

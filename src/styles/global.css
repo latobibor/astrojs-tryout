@@ -23,6 +23,13 @@ h1 {
   line-height: 1.1;
 }
 
+img,
+picture {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
 input,
 button {
   font: inherit;
@@ -45,4 +52,12 @@ button {
   max-inline-size: var(--measure);
   margin-inline: auto;
   padding-inline: var(--space-s-m);
+}
+
+/* Every Layout: Cluster */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-space, var(--space-s));
 }

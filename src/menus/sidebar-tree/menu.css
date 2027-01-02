@@ -1,0 +1,110 @@
+/* The container is the outer element because an element cannot query its own size. */
+.st-layout {
+  container: st / inline-size;
+}
+
+.st-layout__inner {
+  max-inline-size: var(--wrapper-max);
+  margin-inline: auto;
+}
+
+.st-layout__main {
+  min-inline-size: 0;
+}
+
+.st-nav {
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.st-nav__toggle,
+.st-nav__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3xs);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-s-m);
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+
+.st-nav__toggle {
+  font-weight: 600;
+}
+
+.st-nav__toggle::-webkit-details-marker,
+.st-nav__item::-webkit-details-marker {
+  display: none;
+}
+
+summary.st-nav__toggle::after,
+summary.st-nav__item::after {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-block-end: 2px solid;
+  border-inline-end: 2px solid;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+[open] > summary.st-nav__toggle::after,
+[open] > summary.st-nav__item::after {
+  rotate: -135deg;
+  translate: 0 0.15em;
+}
+
+a.st-nav__item:hover {
+  text-decoration: underline;
+}
+
+.st-nav__tree {
+  padding-block-end: var(--space-xs);
+}
+
+.st-nav__branch {
+  margin-inline-start: var(--space-s-m);
+  border-inline-start: 2px solid var(--color-border);
+}
+
+.st-nav__group[open] > .st-nav__item {
+  color: var(--color-accent);
+}
+
+.st-nav__item--overview {
+  font-weight: 600;
+}
+
+/* Wide enough for a column next to readable content: the tree is always expanded and sticks while scrolling. */
+@container st (width >= 48rem) {
+  .st-layout__inner {
+    display: grid;
+    grid-template-columns: minmax(14rem, 18rem) 1fr;
+    align-items: start;
+  }
+
+  .st-nav {
+    position: sticky;
+    inset-block-start: 0;
+    max-block-size: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--color-border);
+  }
+
+  .st-nav__toggle {
+    display: none;
+  }
+
+  .st-nav::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+
+  .st-nav__tree {
+    padding-block: var(--space-s);
+  }
+}
