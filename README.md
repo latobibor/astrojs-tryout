@@ -16,6 +16,7 @@ The goal is a component library: reusable design ideas, tested and documented, r
 Each component has documentation, code examples and a live example in English, Spanish and French.
 
 - [Mobile-friendly menu with submenu](src/library/menu-with-submenu/docs.md), extracted from the menu lab.
+- [Mobile-friendly simple menu](src/library/simple-menu/docs.md), the same menu without submenus.
 
 ## Labs
 

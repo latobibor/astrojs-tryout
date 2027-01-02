@@ -1,0 +1,110 @@
+---
+// Separate from Menu.astro because it belongs at the end of the body, after the page content in tab order.
+import type { DockLabels, MenuLink } from "./types";
+
+type Props = {
+  promoted: [MenuLink, MenuLink];
+  labels: DockLabels;
+  currentHref?: string;
+};
+
+const { promoted, labels, currentHref } = Astro.props;
+const [first, second] = promoted;
+const ariaCurrent = (href: string) =>
+  href === currentHref ? "page" : undefined;
+---
+
+<nav class="dock" aria-label={labels.navigation}>
+  <a class="slot" href={first.href} aria-current={ariaCurrent(first.href)}>
+    {first.label}
+  </a>
+  <button class="slot toggle" type="button" popovertarget="menu-panel">
+    <span class="menu-label">{labels.menu}</span>
+    <span class="close-label">{labels.close}</span>
+  </button>
+  <a class="slot" href={second.href} aria-current={ariaCurrent(second.href)}>
+    {second.label}
+  </a>
+</nav>
+
+<style lang="scss">
+  @use "./modes" as *;
+
+  .dock {
+    display: none;
+  }
+
+  @include when-thumb-dock-is-shown {
+    :root {
+      --dock-slot-size: 3.75rem;
+      --dock-size: calc(var(--dock-slot-size) + 2 * var(--space-2xs) + env(safe-area-inset-bottom));
+
+      scroll-padding-block-end: var(--dock-size);
+    }
+
+    :global(body:has(.dock)) {
+      padding-block-end: var(--dock-size);
+    }
+
+    .dock {
+      display: flex;
+      gap: var(--space-2xs);
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: 11;
+      block-size: var(--dock-size);
+      padding: var(--space-2xs) var(--space-xs) calc(var(--space-2xs) + env(safe-area-inset-bottom));
+      border-block-start: 1px solid var(--color-border);
+      color: var(--color-text);
+      background: var(--menu-surface);
+    }
+
+    /* Slots share space by weight, but none shrinks below its longest word. */
+    .slot {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: min-content;
+      /* About 10mm: taps near the edge are the least accurate. */
+      min-block-size: var(--dock-slot-size);
+      padding-inline: var(--space-3xs);
+      border-radius: var(--radius-m);
+      color: inherit;
+      font-size: var(--step-0);
+      font-weight: 600;
+      line-height: 1.15;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .slot[aria-current] {
+      background: var(--menu-active);
+    }
+
+    .slot:focus-visible {
+      outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+    }
+
+    .toggle {
+      flex-grow: 1.5;
+      border: 0;
+      color: var(--color-on-accent);
+      background: var(--color-accent);
+      font-size: var(--step-1);
+      cursor: pointer;
+    }
+
+    /* Menu becomes Close in place, so the thumb never moves. */
+    .close-label,
+    :global(:root:has(.menu-panel:popover-open)) .menu-label {
+      display: none;
+    }
+
+    :global(:root:has(.menu-panel:popover-open)) .close-label {
+      display: inline;
+    }
+  }
+</style>

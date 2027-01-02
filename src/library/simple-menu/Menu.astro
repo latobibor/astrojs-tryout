@@ -1,0 +1,345 @@
+---
+import type { MenuLabels, MenuLink } from "./types";
+
+type Props = {
+  brand: MenuLink;
+  /** Most important first: the last links move into "More" first. */
+  items: MenuLink[];
+  labels: MenuLabels;
+  currentHref?: string;
+};
+
+const { brand, items, labels, currentHref } = Astro.props;
+
+const ariaCurrent = (href: string) =>
+  href === currentHref ? "page" : undefined;
+---
+
+<header class="menu">
+  <nav class="inner" aria-label={labels.navigation}>
+    <a class="brand" href={brand.href}>{brand.label}</a>
+
+    {/* Explicit list roles: Safari drops list semantics when list-style is none. */}
+    <ul class="strip" role="list">
+      {items.map(({ label, href }) => (
+        <li class="strip-item">
+          <a class="link" href={href} aria-current={ariaCurrent(href)}>{label}</a>
+        </li>
+      ))}
+    </ul>
+
+    <button class="toggle" type="button" popovertarget="menu-panel">
+      {/* CSS shows only one of the two. */}
+      <span class="more-label">{labels.more}</span>
+      <span class="menu-label">{labels.menu}</span>
+    </button>
+
+    <ul class="menu-panel" id="menu-panel" role="list" popover>
+      {items.map(({ label, href }) => (
+        <li>
+          <a class="link" href={href} aria-current={ariaCurrent(href)}>{label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style lang="scss">
+  @use "./modes" as *;
+
+  /* On :root because Dock.astro uses them too. */
+  :root {
+    --menu-surface: #fff;
+    --menu-max-inline-size: 80rem;
+    --menu-active: color-mix(in srgb, var(--color-accent) 12%, var(--menu-surface));
+
+    /* Touch sizes follow fingers and text size, never screen width. */
+    --menu-target: 2.25rem;
+    --menu-bar-size: calc(var(--menu-target) + var(--space-s));
+
+    scroll-padding-block-start: var(--menu-bar-size);
+  }
+
+  /* Any touch input at all, including touchscreen laptops. */
+  @media (any-pointer: coarse) {
+    :root {
+      --menu-target: 3rem;
+    }
+  }
+
+  /* Phone held sideways: keep the targets, drop the padding around them. */
+  @media (pointer: coarse) and (height < 30em) {
+    :root {
+      --menu-bar-size: var(--menu-target);
+    }
+  }
+
+  .menu {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    border-block-end: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: var(--menu-surface);
+  }
+
+  .inner {
+    --menu-gutter: max(var(--space-s-m), (100% - var(--menu-max-inline-size)) / 2);
+
+    /* Lets the button see the scroll timeline of its sibling, the strip. */
+    timeline-scope: --menu-strip;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs-s);
+    block-size: var(--menu-bar-size);
+    padding-inline: max(var(--menu-gutter), env(safe-area-inset-left)) max(var(--menu-gutter), env(safe-area-inset-right));
+  }
+
+  .brand {
+    min-inline-size: min-content;
+    border-radius: var(--radius-s);
+    color: inherit;
+    font-weight: 700;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--menu-target);
+    padding: var(--space-3xs) var(--space-xs-s);
+    border-radius: var(--radius-s);
+    color: inherit;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  .link[aria-current] {
+    background: var(--menu-active);
+    font-weight: 600;
+  }
+
+  .toggle {
+    min-block-size: var(--menu-target);
+    /* Keeps the button at the end while the strip is hidden. */
+    margin-inline-start: auto;
+    padding-inline: var(--space-xs-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    color: inherit;
+    background: none;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    anchor-name: --menu-toggle;
+  }
+
+  .menu-label {
+    display: none;
+  }
+
+  :is(.brand, .toggle):focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* The strip and the panel clip anything outside them: draw the outline inside. */
+  .link:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    :is(.link, .toggle):hover {
+      background: var(--menu-active);
+    }
+  }
+
+  /*
+   * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
+   * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
+   */
+  .strip {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    block-size: var(--menu-target);
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    white-space: nowrap;
+    scroll-timeline: --menu-strip block;
+  }
+
+  /* Holds the first row open, so even the first link can wrap out of sight instead of being cut in half. */
+  .strip::before {
+    content: '';
+    inline-size: 0;
+    block-size: var(--menu-target);
+  }
+
+  /*
+   * Overflow detector: clipped links leave the tab order. The strip's scroll timeline is only active when something
+   * overflows, so "More" appears only when a link is clipped. Without support, "More" always shows and focusing a
+   * clipped link reveals it.
+   *
+   * Longhands on purpose: the production minifier folds animation-timeline into the animation shorthand, which browsers
+   * reject, so the detector would work in dev and fail in the build.
+   */
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    .strip-item {
+      animation-name: menu-hide-clipped;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(block);
+    }
+
+    .toggle {
+      visibility: hidden;
+      animation-name: menu-show-toggle;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --menu-strip;
+    }
+  }
+
+  @keyframes menu-hide-clipped {
+    0%,
+    25% {
+      visibility: hidden;
+    }
+
+    26%,
+    100% {
+      visibility: visible;
+    }
+  }
+
+  @keyframes menu-show-toggle {
+    from,
+    to {
+      visibility: visible;
+    }
+  }
+
+  /*
+   * Many sites reset animations with !important here, which would switch off the overflow detector. Keep the way into
+   * the menu visible even then.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .toggle {
+      visibility: visible;
+    }
+  }
+
+  /* Dock.astro refers to this class to know when the panel is open. */
+  .menu-panel {
+    --menu-panel-closed: 0 -0.5rem;
+
+    position: fixed;
+    inset: var(--menu-bar-size) 0 auto auto;
+    inline-size: min(100%, 20rem);
+    max-block-size: calc(100dvh - var(--menu-bar-size));
+    margin: 0;
+    padding: var(--space-2xs);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: var(--menu-surface);
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    translate: var(--menu-panel-closed);
+    transition:
+      opacity var(--duration-fast),
+      translate var(--duration-fast),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+  }
+
+  .menu-panel:popover-open {
+    opacity: 1;
+    translate: 0;
+  }
+
+  @starting-style {
+    .menu-panel:popover-open {
+      opacity: 0;
+      translate: var(--menu-panel-closed);
+    }
+  }
+
+  /* The bar isn't at the top of the viewport while something above it, such as a banner, is still on screen. */
+  @supports (position-area: block-end) {
+    .menu-panel {
+      --menu-panel-gap: calc((var(--menu-bar-size) - var(--menu-target)) / 2);
+
+      position-anchor: --menu-toggle;
+      position-area: block-end span-inline-start;
+      inset: auto;
+      max-block-size: calc(100% - var(--menu-panel-gap));
+      margin-block-start: var(--menu-panel-gap);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-panel {
+      transition-property: none;
+    }
+  }
+
+  @include when-links-are-hidden {
+    .strip,
+    .more-label {
+      display: none;
+    }
+
+    .menu-label {
+      display: inline;
+    }
+
+    .toggle {
+      visibility: visible;
+      animation: none;
+    }
+  }
+
+  @include when-thumb-dock-is-shown {
+    :root {
+      scroll-padding-block-start: 0;
+    }
+
+    /* One persistent bar is enough. */
+    .menu {
+      position: static;
+    }
+
+    .link {
+      min-block-size: 3.25rem;
+    }
+
+    /* The panel rises from the thumb dock, whichever button opened it. */
+    .menu-panel {
+      --menu-panel-closed: 0 100%;
+
+      position-area: none;
+      inset: auto 0 var(--dock-size);
+      inline-size: 100%;
+      /* Leaves some of the page visible above, to tap and close. */
+      max-block-size: calc(100dvh - var(--dock-size) - 3rem);
+      margin: 0;
+      border-width: 1px 0 0;
+      border-start-start-radius: var(--radius-l);
+      border-start-end-radius: var(--radius-l);
+      transition-duration: var(--duration-base);
+    }
+
+    /* Leaves the dock uncovered, so its Close button stays bright. */
+    .menu-panel::backdrop {
+      inset-block-end: var(--dock-size);
+      background: rgb(0 0 0 / 0.5);
+    }
+  }
+</style>
