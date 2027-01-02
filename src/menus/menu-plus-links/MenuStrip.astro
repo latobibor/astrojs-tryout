@@ -1,5 +1,6 @@
 ---
-import "./MenuStrip.css";
+import Chevron from "./Chevron.astro";
+import PopoverSurface from "./PopoverSurface.astro";
 import SubmenuLinks from "./SubmenuLinks.astro";
 import type { MenuGroup, MenuItem } from "../shared/data";
 
@@ -22,27 +23,33 @@ const groupCurrent = (group: MenuGroup) =>
 ---
 
 {/* Explicit list roles: Safari drops list semantics when list-style is none. */}
-<ul class="menu-bar__strip" role="list">
+<ul class="menu-strip" role="list">
   {items.map((item) => (
-    <li class="menu-bar__item" style={`--menu-anchor: --menu-${item.slug}`}>
+    <li class="item">
       {item.type === "group" && (
         <>
           <button
-            class="menu-bar__link menu-bar__trigger"
+            class="link trigger"
             type="button"
             popovertarget={`menu-group-${item.slug}`}
             aria-current={groupCurrent(item)}
+            style={`anchor-name: --menu-strip-${item.slug}`}
           >
             {item.label}
+            <Chevron />
           </button>
-          <div class="menu-dropdown" id={`menu-group-${item.slug}`} popover>
+          <PopoverSurface
+            id={`menu-group-${item.slug}`}
+            variant="dropdown"
+            anchor={`--menu-strip-${item.slug}`}
+          >
             <SubmenuLinks group={item} currentHref={currentHref} />
-          </div>
+          </PopoverSurface>
         </>
       )}
       {item.type !== "group" && (
         <a
-          class="menu-bar__link"
+          class="link"
           href={item.href}
           aria-current={ariaCurrent(item.href)}
         >
@@ -52,3 +59,100 @@ const groupCurrent = (group: MenuGroup) =>
     </li>
   ))}
 </ul>
+
+<style>
+  /*
+   * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
+   * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
+   */
+  .menu-strip {
+    display: flex;
+    flex-wrap: wrap;
+    block-size: var(--menu-target);
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    scroll-timeline: --menu-strip block;
+  }
+
+  /* Holds the first row open, so even the first link can wrap out of sight instead of being cut in half. */
+  .menu-strip::before {
+    content: '';
+    inline-size: 0;
+    block-size: var(--menu-target);
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    block-size: var(--menu-target);
+    padding-inline: var(--space-xs-s);
+    border-radius: var(--space-2xs);
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .trigger {
+    gap: var(--space-2xs);
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .link[aria-current] {
+    background: var(--menu-active);
+    font-weight: 600;
+  }
+
+  .trigger:has(+ :popover-open) {
+    background: var(--menu-active);
+  }
+
+  /* The strip clips anything outside it: draw the outline inside. */
+  .link:focus-visible {
+    outline-width: 3px;
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      background: var(--menu-active);
+    }
+  }
+
+  /*
+   * Overflow detector, part 1: clipped links leave the tab order. Part 2 is in MoreOrMenuButton.astro, where the strip's
+   * scroll timeline shows "More". Without support, focusing a clipped link reveals it.
+   *
+   * Longhands on purpose: the production minifier folds animation-timeline into the animation shorthand, which browsers
+   * reject, so the detector would work in dev and fail in the build.
+   */
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    .item {
+      animation-name: menu-strip-hide-clipped;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(block);
+    }
+  }
+
+  @keyframes menu-strip-hide-clipped {
+    0%,
+    25% {
+      visibility: hidden;
+    }
+
+    26%,
+    100% {
+      visibility: visible;
+    }
+  }
+
+  /* Same width as the thumb dock in Dock.astro. */
+  @media (width < 36em) {
+    .menu-strip {
+      display: none;
+    }
+  }
+</style>

@@ -1,7 +1,5 @@
 ---
 // Separate from Menu.astro because it belongs at the end of the body, after the page content in tab order.
-import "./Menu.css";
-import "./Dock.css";
 import type { MenuItem } from "../shared/data";
 
 type Props = {
@@ -15,27 +13,100 @@ const ariaCurrent = (href: string) =>
   href === currentHref ? "page" : undefined;
 ---
 
-<nav class="menu-dock" aria-label="Quick">
-  <a
-    class="menu-dock__slot"
-    href={first.href}
-    aria-current={ariaCurrent(first.href)}
-  >
+<nav class="dock" aria-label="Quick">
+  <a class="slot" href={first.href} aria-current={ariaCurrent(first.href)}>
     {first.label}
   </a>
-  <button
-    class="menu-dock__slot menu-dock__toggle"
-    type="button"
-    popovertarget="menu-panel"
-  >
-    <span class="menu-dock__label--menu">Menu</span>
-    <span class="menu-dock__label--close">Close</span>
+  <button class="slot toggle" type="button" popovertarget="menu-panel">
+    <span class="menu-label">Menu</span>
+    <span class="close-label">Close</span>
   </button>
-  <a
-    class="menu-dock__slot"
-    href={second.href}
-    aria-current={ariaCurrent(second.href)}
-  >
+  <a class="slot" href={second.href} aria-current={ariaCurrent(second.href)}>
     {second.label}
   </a>
 </nav>
+
+<style>
+  .dock {
+    display: none;
+  }
+
+  /*
+   * Thumb dock: narrow and touch-first. 36em is the only layout width in this menu, and it must track the viewport because
+   * the dock does. The other files switch modes at the same width.
+   */
+  @media (width < 36em) and (pointer: coarse) {
+    :root {
+      --dock-slot-size: 3.75rem;
+      --dock-size: calc(var(--dock-slot-size) + 2 * var(--space-2xs) + env(safe-area-inset-bottom));
+
+      scroll-padding-block-end: var(--dock-size);
+    }
+
+    :global(body:has(.dock)) {
+      padding-block-end: var(--dock-size);
+    }
+
+    .dock {
+      --dock-on-accent: #fff;
+
+      display: flex;
+      gap: var(--space-2xs);
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: 11;
+      block-size: var(--dock-size);
+      padding: var(--space-2xs) var(--space-xs) calc(var(--space-2xs) + env(safe-area-inset-bottom));
+      border-block-start: 1px solid var(--color-border);
+      color: var(--color-text);
+      background: var(--color-surface);
+    }
+
+    /* Slots share space by weight, but none shrinks below its longest word. */
+    .slot {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: min-content;
+      /* About 10mm: taps near the edge are the least accurate. */
+      min-block-size: var(--dock-slot-size);
+      padding-inline: var(--space-3xs);
+      border-radius: 0.875rem;
+      color: inherit;
+      font-size: var(--step-0);
+      font-weight: 600;
+      line-height: 1.15;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .slot[aria-current] {
+      background: var(--menu-active);
+    }
+
+    .slot:focus-visible {
+      outline-width: 3px;
+    }
+
+    .toggle {
+      flex-grow: 1.5;
+      border: 0;
+      color: var(--dock-on-accent);
+      background: var(--color-accent);
+      font-size: var(--step-1);
+      cursor: pointer;
+    }
+
+    /* Menu becomes Close in place, so the thumb never moves. */
+    .close-label,
+    :global(:root:has(.popover-surface[data-variant="panel"]:popover-open)) .menu-label {
+      display: none;
+    }
+
+    :global(:root:has(.popover-surface[data-variant="panel"]:popover-open)) .close-label {
+      display: inline;
+    }
+  }
+</style>

@@ -1,5 +1,7 @@
 ---
-import "./MenuPopover.css";
+import Chevron from "./Chevron.astro";
+import MenuRow from "./MenuRow.astro";
+import PopoverSurface from "./PopoverSurface.astro";
 import SubmenuLinks from "./SubmenuLinks.astro";
 import type { MenuGroup, MenuItem } from "../shared/data";
 
@@ -11,9 +13,6 @@ type Props = {
 
 const { items, currentHref } = Astro.props;
 
-const ariaCurrent = (href: string) =>
-  href === currentHref ? "page" : undefined;
-
 // "true" rather than "page": the trigger contains the current page but doesn't link to it.
 const groupCurrent = (group: MenuGroup) =>
   [group, ...group.children].some((link) => link.href === currentHref)
@@ -21,32 +20,81 @@ const groupCurrent = (group: MenuGroup) =>
     : undefined;
 ---
 
-<div class="menu-panel" id="menu-panel" popover>
-  <ul class="menu-panel__list" role="list">
+<PopoverSurface id="menu-panel" variant="panel" anchor="--more-or-menu-button">
+  <ul class="menu-popover" role="list">
     {items.map((item) => (
       <li>
         {item.type === "group" && (
-          <details class="menu-panel__group" name="menu-panel">
-            <summary
-              class="menu-link menu-panel__trigger"
-              aria-current={groupCurrent(item)}
-            >
+          <details class="group" name="menu-panel">
+            <summary class="trigger" aria-current={groupCurrent(item)}>
               {item.label}
+              <Chevron />
             </summary>
-            <SubmenuLinks group={item} currentHref={currentHref} />
+            <div class="submenu">
+              <SubmenuLinks group={item} currentHref={currentHref} />
+            </div>
           </details>
         )}
 
         {item.type !== "group" && (
-          <a
-            class="menu-link"
-            href={item.href}
-            aria-current={ariaCurrent(item.href)}
-          >
+          <MenuRow href={item.href} currentHref={currentHref}>
             {item.label}
-          </a>
+          </MenuRow>
         )}
       </li>
     ))}
   </ul>
-</div>
+</PopoverSurface>
+
+<style>
+  .menu-popover {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Looks like MenuRow.astro, but has to be a summary that is a direct child of its details. */
+  .trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    min-block-size: var(--menu-row-size);
+    padding: var(--space-3xs) var(--space-s);
+    border-radius: var(--space-2xs);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .trigger[aria-current] {
+    background: var(--menu-active);
+    font-weight: 600;
+  }
+
+  .group[open] > .trigger {
+    font-weight: 600;
+  }
+
+  .trigger:focus-visible {
+    outline-width: 3px;
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .trigger:hover {
+      background: var(--menu-active);
+    }
+  }
+
+  .submenu {
+    margin-inline-start: var(--space-s);
+    margin-block-end: var(--space-2xs);
+    border-inline-start: 2px solid var(--color-border);
+  }
+
+  /* This is required to hide the triangle for "details > summary" tags before Safari 27.3.
+    That browser was just realeased in December 2026. The standars pseudo element is ::marker if styling is needed.
+    */
+  .trigger::-webkit-details-marker {
+    display: none;
+  }
+</style>

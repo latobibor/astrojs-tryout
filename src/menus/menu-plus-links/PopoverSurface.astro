@@ -1,0 +1,125 @@
+---
+type Props = {
+  id: string;
+  variant: "panel" | "dropdown";
+  /** The `anchor-name` of the button it opens from. */
+  anchor: `--${string}`;
+};
+
+const { id, variant, anchor } = Astro.props;
+---
+
+<div
+  class="popover-surface"
+  id={id}
+  data-variant={variant}
+  style={`--popover-surface-anchor: ${anchor}`}
+  popover
+>
+  <slot />
+</div>
+
+<style>
+  /* Dropdowns are popovers too, because the top layer is the only way out of the clipped strip. */
+  .popover-surface {
+    position: fixed;
+    inset: auto;
+    inset-block-start: var(--menu-bar-size);
+    inset-inline-end: 0;
+    inline-size: min(100%, 20rem);
+    max-block-size: calc(100dvh - var(--menu-bar-size));
+    margin: 0;
+    padding: var(--space-2xs);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: var(--color-surface);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      opacity 0.2s,
+      translate 0.2s,
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+
+  /* The bar isn't at the top of the viewport while something above it, such as the lab bar, is still on screen. */
+  @supports (position-area: block-end) {
+    .popover-surface {
+      --popover-surface-gap: calc((var(--menu-bar-size) - var(--menu-target)) / 2);
+
+      position-anchor: var(--popover-surface-anchor);
+      inset: auto;
+      max-block-size: calc(100% - var(--popover-surface-gap));
+      margin-block-start: var(--popover-surface-gap);
+    }
+
+    .popover-surface[data-variant="panel"] {
+      position-area: block-end span-inline-start;
+    }
+
+    /* Sized by its content, so a dropdown near the edge overflows and flips instead of being squeezed. */
+    .popover-surface[data-variant="dropdown"] {
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline;
+      inline-size: max-content;
+      min-inline-size: 12rem;
+      max-inline-size: 20rem;
+    }
+  }
+
+  /* The panel rises from the thumb dock, whichever button opened it. Same condition as in Dock.astro. */
+  @media (width < 36em) and (pointer: coarse) {
+    .popover-surface[data-variant="panel"] {
+      position-area: none;
+      inset-block: auto var(--dock-size);
+      inset-inline: 0;
+      inline-size: 100%;
+      /* TODO: suspicious calculation, let's see if we can remove dependency to another value */
+      max-block-size: calc(100dvh - var(--dock-size) - 3rem);
+      margin: 0;
+      border-width: 1px 0 0;
+      border-start-start-radius: 1.25rem;
+      border-start-end-radius: 1.25rem;
+
+      /* TODO: move this into a separate animation file like MenuPopover.anim.css */
+      translate: 0 100%;
+      /* TODO: let's Utopia the durations as well, so we'll have --very-fast, --fast, --normal, --slow, --very-slow speeds  */
+      transition-duration: 0.3s;
+    }
+
+    /* Leaves the dock uncovered, so its Close button stays bright. */
+    .popover-surface[data-variant="panel"]::backdrop {
+      inset-block-end: var(--dock-size);
+      background: rgb(0 0 0 / 0.5);
+    }
+  }
+
+  /* After the variants: same specificity, and the open state has to win. */
+  .popover-surface:popover-open {
+    opacity: 1;
+    translate: 0;
+  }
+
+  @starting-style {
+    .popover-surface:popover-open {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+
+  @media (width < 36em) and (pointer: coarse) {
+    @starting-style {
+      .popover-surface[data-variant="panel"]:popover-open {
+        translate: 0 100%;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .popover-surface {
+      transition-property: none;
+    }
+  }
+</style>

@@ -1,32 +1,30 @@
 ---
 import type { MenuGroup } from "../shared/data";
+import MenuRow from "./MenuRow.astro";
 
 type Props = { group: MenuGroup; currentHref?: string };
 
 const { group, currentHref } = Astro.props;
-const ariaCurrent = (href: string) =>
-  href === currentHref ? "page" : undefined;
 ---
 
-<ul class="menu-submenu" role="list">
+<ul class="submenu-links" role="list">
   <li>
-    <a
-      class="menu-link menu-link--overview"
-      href={group.href}
-      aria-current={ariaCurrent(group.href)}
-    >
+    <MenuRow href={group.href} variant="overview" currentHref={currentHref}>
       All {group.label.toLowerCase()}
-    </a>
+    </MenuRow>
   </li>
   {group.children.map((child) => (
     <li>
-      <a
-        class="menu-link"
-        href={child.href}
-        aria-current={ariaCurrent(child.href)}
-      >
+      <MenuRow href={child.href} currentHref={currentHref}>
         {child.label}
-      </a>
+      </MenuRow>
     </li>
   ))}
 </ul>
+
+<style>
+  .submenu-links {
+    padding: 0;
+    list-style: none;
+  }
+</style>

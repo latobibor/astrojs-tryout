@@ -1,9 +1,87 @@
----
-import "./MoreOrMenuButton.css";
----
-
-<button class="menu-bar__open" type="button" popovertarget="menu-panel">
+<button class="more-or-menu-button" type="button" popovertarget="menu-panel">
   {/* Only either span would be visible based on size */}
-  <span class="menu-bar__label--wide">More</span>
-  <span class="menu-bar__label--narrow">Menu</span>
+  <span class="wide">More</span>
+  <span class="narrow">Menu</span>
 </button>
+
+<style>
+  .more-or-menu-button {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--menu-target);
+    padding-inline: var(--space-xs-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--space-2xs);
+    color: inherit;
+    background: none;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    anchor-name: --more-or-menu-button;
+  }
+
+  .more-or-menu-button:focus-visible {
+    outline-width: 3px;
+  }
+
+  @media (hover: hover) {
+    .more-or-menu-button:hover {
+      background: var(--menu-active);
+    }
+  }
+
+  /*
+   * Overflow detector, part 2: a scroll timeline is only active when something overflows, so "More" appears only when
+   * MenuStrip.astro clips a link. Without support, "More" always shows.
+   *
+   * Longhands on purpose: see MenuStrip.astro.
+   */
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    .more-or-menu-button {
+      visibility: hidden;
+      animation-name: more-or-menu-button-show;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --menu-strip;
+    }
+  }
+
+  @keyframes more-or-menu-button-show {
+    from,
+    to {
+      visibility: visible;
+    }
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  /* Same width as the thumb dock in Dock.astro. */
+  /* TODO: probably this is going to be a good fit for using SCSS just to name these with a meaningful name
+     E.g. control-menu-or-more-visibility */
+  @media (width < 36em) {
+    .more-or-menu-button {
+      visibility: visible;
+      animation: none;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: inline;
+    }
+  }
+
+  /*
+   * Many sites reset animations with !important here, which would switch off the overflow detector. Keep the way into
+   * the menu visible even then.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .more-or-menu-button {
+      visibility: visible;
+    }
+  }
+</style>
