@@ -1,0 +1,98 @@
+---
+import Chevron from "./Chevron.astro";
+import MenuRow from "./MenuRow.astro";
+import PopoverSurface from "./PopoverSurface.astro";
+import SubmenuLinks from "./SubmenuLinks.astro";
+import type { MenuGroup, MenuItem } from "./types";
+
+type Props = {
+  // items are ordered by importance: first one is last to get grouped under "Menu"
+  items: MenuItem[];
+  currentHref?: string;
+};
+
+const { items, currentHref } = Astro.props;
+
+// "true" rather than "page": the trigger contains the current page but doesn't link to it.
+const groupCurrent = (group: MenuGroup) =>
+  [group, ...group.children].some((link) => link.href === currentHref)
+    ? "true"
+    : undefined;
+---
+
+<PopoverSurface id="menu-panel" variant="panel" anchor="--more-or-menu-button">
+  <ul class="menu-popover" role="list">
+    {items.map((item) => (
+      <li>
+        {item.type === "group" && (
+          <details class="group" name="menu-panel">
+            <summary class="trigger" aria-current={groupCurrent(item)}>
+              {item.label}
+              <Chevron />
+            </summary>
+            <div class="submenu">
+              <SubmenuLinks group={item} currentHref={currentHref} />
+            </div>
+          </details>
+        )}
+
+        {item.type !== "group" && (
+          <MenuRow href={item.href} currentHref={currentHref}>
+            {item.label}
+          </MenuRow>
+        )}
+      </li>
+    ))}
+  </ul>
+</PopoverSurface>
+
+<style>
+  .menu-popover {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Looks like MenuRow.astro, but has to be a summary that is a direct child of its details. */
+  .trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    min-block-size: var(--menu-row-size);
+    padding: var(--space-3xs) var(--space-s);
+    border-radius: var(--radius-s);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .trigger[aria-current] {
+    background: var(--menu-active);
+    font-weight: 600;
+  }
+
+  .group[open] > .trigger {
+    font-weight: 600;
+  }
+
+  .trigger:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .trigger:hover {
+      background: var(--menu-active);
+    }
+  }
+
+  .submenu {
+    margin-inline-start: var(--space-s);
+    margin-block-end: var(--space-2xs);
+    border-inline-start: 2px solid var(--color-border);
+  }
+
+  /* Hides the triangle before Safari 27.3 (December 2026). The standard pseudo-element is ::marker. */
+  .trigger::-webkit-details-marker {
+    display: none;
+  }
+</style>

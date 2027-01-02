@@ -1,0 +1,41 @@
+---
+type Props = { src: string; title: string };
+
+const { src, title } = Astro.props;
+---
+
+<figure class="live-example">
+  {/* An iframe gives the component a viewport of its own, so its media queries follow the frame's width. */}
+  <div class="resizable">
+    <iframe class="frame" src={src} title={title}></iframe>
+  </div>
+  <figcaption class="caption">
+    Drag the bottom corner to change the width, or{" "}
+    <a href={src}>open the example on its own page</a>.
+  </figcaption>
+</figure>
+
+<style>
+  .resizable {
+    min-inline-size: min(20rem, 100%);
+    max-inline-size: 100%;
+    block-size: 32rem;
+    /* Keeps the resize handle clear of the iframe. */
+    padding-block-end: var(--space-s);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+    resize: both;
+  }
+
+  .frame {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+
+  .caption {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+</style>

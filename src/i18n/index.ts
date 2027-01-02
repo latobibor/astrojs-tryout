@@ -9,7 +9,7 @@ import fr from './messages/fr.json';
 // en.json is the source of truth: its shape defines the set of translation keys.
 export type Messages = typeof en;
 
-// Dot-paths of every string leaf, e.g. "signup.email".
+// Dot-paths of every string leaf, e.g. "menu.more".
 type KeyPaths<T, Prefix extends string = ''> = {
   [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : KeyPaths<T[K], `${Prefix}${K}.`>;
 }[keyof T & string];

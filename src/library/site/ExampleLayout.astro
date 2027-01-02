@@ -1,0 +1,41 @@
+---
+import '../../styles/global.css';
+import LanguageSwitcher from '../../components/LanguageSwitcher.astro';
+import { getMessages } from '../../i18n';
+import type { Locale } from '../../i18n/config';
+
+type Props = {
+  locale: Locale;
+  /** Path of this page without the locale. */
+  path: string;
+};
+
+const { locale, path } = Astro.props;
+const t = getMessages(locale);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{t.example.title}</title>
+  </head>
+  <body>
+    <slot name="before" />
+    <main class="page center stack">
+      <LanguageSwitcher locale={locale} path={path} label={t.languageSwitcher.label} />
+      <h1>{t.example.title}</h1>
+      <p>{t.example.intro}</p>
+    </main>
+    <slot name="after" />
+  </body>
+</html>
+
+<style>
+  /* Taller than the viewport, so the sticky bar can be seen working. */
+  .page {
+    min-block-size: 150vh;
+    padding-block: var(--space-l);
+  }
+</style>

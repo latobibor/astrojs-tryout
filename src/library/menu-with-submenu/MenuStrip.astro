@@ -1,0 +1,159 @@
+---
+import Chevron from "./Chevron.astro";
+import PopoverSurface from "./PopoverSurface.astro";
+import SubmenuLinks from "./SubmenuLinks.astro";
+import type { MenuGroup, MenuItem } from "./types";
+
+type Props = {
+  // items are ordered by importance: first one is last to get grouped under "Menu"
+  items: MenuItem[];
+  currentHref?: string;
+};
+
+const { items, currentHref } = Astro.props;
+
+const ariaCurrent = (href: string) =>
+  href === currentHref ? "page" : undefined;
+
+// "true" rather than "page": the trigger contains the current page but doesn't link to it.
+const groupCurrent = (group: MenuGroup) =>
+  [group, ...group.children].some((link) => link.href === currentHref)
+    ? "true"
+    : undefined;
+---
+
+{/* Explicit list roles: Safari drops list semantics when list-style is none. */}
+<ul class="menu-strip" role="list">
+  {items.map((item, index) => (
+    <li class="item">
+      {item.type === "group" && (
+        <>
+          <button
+            class="link trigger"
+            type="button"
+            popovertarget={`menu-group-${index}`}
+            aria-current={groupCurrent(item)}
+            style={`anchor-name: --menu-strip-${index}`}
+          >
+            {item.label}
+            <Chevron />
+          </button>
+          <PopoverSurface
+            id={`menu-group-${index}`}
+            variant="dropdown"
+            anchor={`--menu-strip-${index}`}
+          >
+            <SubmenuLinks group={item} currentHref={currentHref} />
+          </PopoverSurface>
+        </>
+      )}
+      {item.type !== "group" && (
+        <a
+          class="link"
+          href={item.href}
+          aria-current={ariaCurrent(item.href)}
+        >
+          {item.label}
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style lang="scss">
+  @use "./modes" as *;
+
+  /*
+   * Links that don't fit wrap to a second row, which is clipped. The browser measures the real labels, so there are no
+   * widths to maintain. Overflow must be hidden, not clip: clip makes no scroll container, hence no timeline.
+   */
+  .menu-strip {
+    display: flex;
+    flex-wrap: wrap;
+    block-size: var(--menu-target);
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    scroll-timeline: --menu-strip block;
+  }
+
+  /* Holds the first row open, so even the first link can wrap out of sight instead of being cut in half. */
+  .menu-strip::before {
+    content: '';
+    inline-size: 0;
+    block-size: var(--menu-target);
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    block-size: var(--menu-target);
+    padding-inline: var(--space-xs-s);
+    border-radius: var(--radius-s);
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .trigger {
+    gap: var(--space-2xs);
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .link[aria-current] {
+    background: var(--menu-active);
+    font-weight: 600;
+  }
+
+  .trigger:has(+ :popover-open) {
+    background: var(--menu-active);
+  }
+
+  /* The strip clips anything outside it: draw the outline inside. */
+  .link:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      background: var(--menu-active);
+    }
+  }
+
+  /*
+   * Overflow detector, part 1: clipped links leave the tab order. Part 2 is in MoreOrMenuButton.astro, where the strip's
+   * scroll timeline shows "More". Without support, focusing a clipped link reveals it.
+   *
+   * Longhands on purpose: the production minifier folds animation-timeline into the animation shorthand, which browsers
+   * reject, so the detector would work in dev and fail in the build.
+   */
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    .item {
+      animation-name: menu-strip-hide-clipped;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(block);
+    }
+  }
+
+  @keyframes menu-strip-hide-clipped {
+    0%,
+    25% {
+      visibility: hidden;
+    }
+
+    26%,
+    100% {
+      visibility: visible;
+    }
+  }
+
+  @include when-links-are-hidden {
+    .menu-strip {
+      display: none;
+    }
+  }
+</style>

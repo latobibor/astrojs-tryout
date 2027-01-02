@@ -1,8 +1,8 @@
 ## Project
 
-UX research on an Astro bed. Each lab compares several working solutions to one interface problem. The final goal is a component library of reusable design ideas to copy into other projects. See [README.md](README.md) for the process and the status of each lab.
+UX research on an Astro bed. Each lab compares several working solutions to one interface problem. The winners go into a component library of reusable design ideas to copy into other projects. See [README.md](README.md) for the process and the status of each lab.
 
-- The library doesn't exist yet. Don't create its folder or extract components into it unless asked.
+- Don't extract components into the library unless asked.
 - Labs are for comparison, so alternatives may repeat each other's code. Don't merge them into shared abstractions.
 - Some alternatives are deliberately flawed: `hamburger` is the control sample. Don't "fix" a flaw that its `review.md` or the research notes describe as intentional.
 
@@ -22,6 +22,16 @@ To add an alternative, create both folders and register it in `alternatives.ts`.
 - In `review.md`, "The experiment" describes the design and can be written by an agent. "Review" is the author's own hands-on verdict: never write, reword or infer it.
 - When a reviewed design changes, keep the old review and add a new heading for the new version.
 - Back claims in `research.md` with a linked source, and check browser support before stating it.
+
+## Library
+
+`src/library/` is self-contained: nothing in it may import from `src/menus/`.
+
+- `<component>/`: one folder to copy into a project, with a `docs.md`. Components don't share code with each other; duplication is deliberate.
+- Components contain no text. Labels are props, and each is a whole translatable phrase.
+- `components.ts`: the registry that drives the sidebar and the index page.
+- `examples/`: translated sample content. `site/`: the frame around the components.
+- `src/pages/library/<component>.astro` is the documentation page. `src/pages/[locale]/library/<component>.astro` is the live example it shows in an iframe.
 
 ## Component constraints
 

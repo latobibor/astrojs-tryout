@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getMessages } from '../../../i18n';
+import { locales, type Locale } from '../../../i18n/config';
+import { menuExamples } from '../../../library/examples/menu-with-submenu';
+import Dock from '../../../library/menu-with-submenu/Dock.astro';
+import Menu from '../../../library/menu-with-submenu/Menu.astro';
+import ExampleLayout from '../../../library/site/ExampleLayout.astro';
+
+export const getStaticPaths = (() =>
+  locales.map((locale) => ({ params: { locale }, props: { locale } }))) satisfies GetStaticPaths;
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = getMessages(locale);
+const { brand, items, promoted } = menuExamples[locale];
+---
+
+<ExampleLayout locale={locale} path="library/menu-with-submenu/">
+  <Menu slot="before" brand={brand} items={items} labels={t.menu} />
+  <Dock slot="after" promoted={promoted} labels={t.dock} />
+</ExampleLayout>

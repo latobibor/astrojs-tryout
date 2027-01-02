@@ -1,0 +1,35 @@
+<div class="documentation stack">
+  <slot />
+</div>
+
+<style>
+  .documentation {
+    max-inline-size: 80ch;
+  }
+
+  .documentation :global(h2) {
+    margin-block-start: var(--space-l);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+
+  .documentation :global(pre) {
+    padding: var(--space-s);
+    border-radius: var(--radius-s);
+    font-size: var(--step--1);
+  }
+
+  .documentation :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+
+  .documentation :global(:is(th, td)) {
+    padding: var(--space-3xs) var(--space-2xs);
+    border: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+</style>

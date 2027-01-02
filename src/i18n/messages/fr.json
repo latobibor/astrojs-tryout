@@ -1,20 +1,19 @@
 {
-  "meta": {
-    "title": "Ciao Astro"
-  },
-  "home": {
-    "heading": "Ciao Astro",
-    "intro": "Tout sur cette page est du HTML statique, sauf le formulaire ci-dessous, qui est une île Preact.",
-    "menuLabLink": "Labo des menus",
-    "menuLabDescription": "expériences de navigation responsive."
-  },
   "languageSwitcher": {
     "label": "Langue"
   },
-  "signup": {
-    "fullName": "Nom complet",
-    "email": "E-mail",
-    "password": "Mot de passe",
-    "submit": "S’inscrire"
+  "example": {
+    "title": "Page d’exemple",
+    "intro": "Ouvrez le menu, suivez un lien ou changez de langue. Faites défiler la page pour voir comment le menu se comporte."
+  },
+  "menu": {
+    "navigation": "Principale",
+    "more": "Plus",
+    "menu": "Menu"
+  },
+  "dock": {
+    "navigation": "Liens rapides",
+    "menu": "Menu",
+    "close": "Fermer"
   }
 }

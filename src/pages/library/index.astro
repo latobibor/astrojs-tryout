@@ -1,9 +1,19 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import { components } from '../../library/components';
+import LibraryLayout from '../../library/site/LibraryLayout.astro';
 ---
 
-<BaseLayout title="Component library">
+<LibraryLayout title="Component library">
   <h1>Component library</h1>
-  <p>Coming soon.</p>
-  <p><a href="/">Home</a></p>
-</BaseLayout>
+  <p>Each component is one folder to copy into a project, with its documentation and a live example.</p>
+  {
+    components.map(({ id, name, summary }) => (
+      <section>
+        <h2>
+          <a href={`/library/${id}/`}>{name}</a>
+        </h2>
+        <p>{summary}</p>
+      </section>
+    ))
+  }
+</LibraryLayout>

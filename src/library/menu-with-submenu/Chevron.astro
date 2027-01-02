@@ -1,0 +1,27 @@
+<span class="chevron"></span>
+
+<style>
+  .chevron {
+    flex: none;
+    inline-size: 0.4em;
+    block-size: 0.4em;
+    border-block-end: 2px solid;
+    border-inline-end: 2px solid;
+    rotate: 45deg;
+    translate: 0 -0.15em;
+  }
+
+  .chevron:dir(rtl) {
+    rotate: -45deg;
+  }
+
+  /* Points up while the button or summary around it is open. */
+  :global(:is(button:has(+ :popover-open), details[open] > summary)) > .chevron {
+    rotate: -135deg;
+    translate: 0 0.15em;
+  }
+
+  :global(:is(button:has(+ :popover-open), details[open] > summary)) > .chevron:dir(rtl) {
+    rotate: 135deg;
+  }
+</style>

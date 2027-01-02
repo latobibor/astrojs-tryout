@@ -1,0 +1,18 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { defaultLocale } from '../../i18n/config';
+import { Content } from '../../library/menu-with-submenu/docs.md';
+import Documentation from '../../library/site/Documentation.astro';
+import LibraryLayout from '../../library/site/LibraryLayout.astro';
+import LiveExample from '../../library/site/LiveExample.astro';
+
+const name = 'Mobile-friendly menu with submenu';
+---
+
+<LibraryLayout title={name} current="menu-with-submenu">
+  <h1>{name}</h1>
+  <LiveExample src={getRelativeLocaleUrl(defaultLocale, 'library/menu-with-submenu/')} title={`Example: ${name}`} />
+  <Documentation>
+    <Content />
+  </Documentation>
+</LibraryLayout>

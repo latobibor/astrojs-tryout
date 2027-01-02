@@ -1,0 +1,47 @@
+---
+type Props = { href: string; variant?: "overview"; currentHref?: string };
+
+const { href, variant, currentHref } = Astro.props;
+---
+
+<a
+  class="menu-row"
+  data-variant={variant}
+  href={href}
+  aria-current={href === currentHref ? "page" : undefined}
+>
+  <slot />
+</a>
+
+<style>
+  .menu-row {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--menu-row-size);
+    padding: var(--space-3xs) var(--space-s);
+    border-radius: var(--radius-s);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .menu-row[data-variant="overview"] {
+    font-weight: 600;
+  }
+
+  .menu-row[aria-current] {
+    background: var(--menu-active);
+    font-weight: 600;
+  }
+
+  /* The surface around it scrolls: draw the outline inside. */
+  .menu-row:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .menu-row:hover {
+      background: var(--menu-active);
+    }
+  }
+</style>
